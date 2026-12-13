@@ -310,7 +310,7 @@ public class MenuScreen extends Screen {
          int lh = lineH(line);
          // строки у края плавно исчезают вместо обрезания
          float over = Math.max(y - cy, cy + lh - (y + h));
-         float vis = 1.0F - Math.max(0.0F, Math.min(1.0F, over / (lh * 0.6F)));
+         float vis = 1.0F - Math.max(0.0F, Math.min(1.0F, over / (lh * 0.3F)));
          if (vis > 0.02F) {
             Ui.GA = alpha * vis * in;
             ctx.getMatrices().push();
