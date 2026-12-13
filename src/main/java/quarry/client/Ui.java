@@ -182,6 +182,15 @@ public class Ui {
          for (int i = 0; i < R; i++) {
             double dy = (double)R - ((double)i + 0.5);
             int outer = (int)Math.ceil((double)R - Math.sqrt(Math.max(0.0, (double)(R * R) - dy * dy)));
+            double exact = (double)R - Math.sqrt(Math.max(0.0, (double)(R * R) - dy * dy));
+            if (outer > 0) {
+               int edge = col & 16777215 | (int)((col >>> 24) * Math.max(0.0, Math.min(1.0, outer - exact))) << 24;
+               c.fill(X + outer - 1, Y + i, X + outer, Y + i + 1, edge);
+               c.fill(X + W - outer, Y + i, X + W - outer + 1, Y + i + 1, edge);
+               c.fill(X + outer - 1, Y + H - 1 - i, X + outer, Y + H - i, edge);
+               c.fill(X + W - outer, Y + H - 1 - i, X + W - outer + 1, Y + H - i, edge);
+            }
+
             int inner;
             if (dy > innerR) {
                inner = R;
@@ -270,7 +279,7 @@ public class Ui {
       if (w > 2 && h > 2) {
          r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
          boolean crack = Config.get("glassgui");
-         rrectLow(c, x - 1, y + 2, w + 2, h + 1, r + 1, 0x28000000);
+         rrect(c, x - 1, y + 2, w + 2, h + 1, r + 1, 0x28000000);
          rrect(c, x, y, w, h, r, crack ? 0x9A4A5466 : 0x8C101822);
          if (tint >>> 24 != 0) {
             rrect(c, x, y, w, h, r, tint);
@@ -282,6 +291,39 @@ public class Ui {
 
          ring(c, x, y, w, h, r, crack ? 0x66E8F4FF : 0x55FFFFFF);
       }
+   }
+
+   /** Гладкая картинка с линейной фильтрацией, растянутая в w x h и окрашенная в col. */
+   public static void tex(DrawContext c, String name, float x, float y, float w, float h, int size, int col) {
+      col = fade(col);
+      if (col >>> 24 < 4 || w <= 0.0F || h <= 0.0F) {
+         return;
+      }
+
+      Identifier id = Identifier.of("quarry_client", "textures/gui/" + name + ".png");
+      c.getMatrices().push();
+      c.getMatrices().translate(x, y, 0.0F);
+      c.getMatrices().scale(w / size, h / size, 1.0F);
+      c.drawTexture(RenderLayer::getGuiTextured, id, 0, 0, 0.0F, 0.0F, size, size, size, size, col);
+      c.getMatrices().pop();
+   }
+
+   /** Гладкая капсула из двух половинок круга и середины. */
+   public static void pill(DrawContext c, int x, int y, int w, int h, int col) {
+      int fc = fade(col);
+      if (fc >>> 24 < 4 || w < h) {
+         return;
+      }
+
+      Identifier id = Identifier.of("quarry_client", "textures/gui/circle.png");
+      c.getMatrices().push();
+      c.getMatrices().translate((float)x, (float)y, 0.0F);
+      c.getMatrices().scale(h / 256.0F, h / 256.0F, 1.0F);
+      int total = Math.round(w * 256.0F / h);
+      c.drawTexture(RenderLayer::getGuiTextured, id, 0, 0, 0.0F, 0.0F, 128, 256, 256, 256, fc);
+      c.drawTexture(RenderLayer::getGuiTextured, id, total - 128, 0, 128.0F, 0.0F, 128, 256, 256, 256, fc);
+      c.fill(128, 2, total - 128, 254, fc);
+      c.getMatrices().pop();
    }
 
    public static void shadow(DrawContext c, int x, int y, int w, int h, int r) {

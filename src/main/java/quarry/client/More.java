@@ -64,11 +64,11 @@ public final class More {
       long now = System.currentTimeMillis();
       if (Config.get("halo") && third) {
          double y = py + h + 0.28 + Math.sin(t * 2.0) * 0.03;
-         Gfx.ring(px, y, pz, 0.32, 0.07, Gfx.color("halo", 0.0), 0.9F);
-         Gfx.ring(px, y, pz, 0.32, 0.02, 0xFFFFFFFF, 0.9F);
+         // мягкое свечение вокруг объёмного кольца (само кольцо рисуется в solid)
+         Gfx.ring(px, y, pz, 0.3, 0.14, Gfx.color("halo", 0.0), 0.4F);
       }
 
-      if (Config.get("orbs")) {
+      if (third && Config.get("orbs")) {
          int n = Config.setting("orbs", "count");
 
          for (int i = 0; i < n; i++) {
@@ -82,7 +82,7 @@ public final class More {
          }
       }
 
-      if (Config.get("saturn")) {
+      if (third && Config.get("saturn")) {
          for (int r = 0; r < 3; r++) {
             double rad = 0.75 + r * 0.2;
             double[] prev = null;
@@ -99,7 +99,7 @@ public final class More {
          }
       }
 
-      if (Config.get("tornado")) {
+      if (third && Config.get("tornado")) {
          for (int s = 0; s < 3; s++) {
             double[] prev = null;
 
@@ -118,75 +118,61 @@ public final class More {
          }
       }
 
-      if (Config.get("sakura")) {
-         falling(px, py, pz, t, Config.setting("sakura", "count"));
-      }
-
       if (Config.get("bubbles")) {
-         for (int i = 0; i < 40; i++) {
-            double life = (t * (0.12 + Gfx.rnd(i, 41) * 0.1) + Gfx.rnd(i, 42)) % 1.0;
-            double a = Gfx.rnd(i, 43) * 6.283;
-            double r = 1.2 + Gfx.rnd(i, 44) * 6.0;
-            double x = px + Math.cos(a) * r + Math.sin(t + i) * 0.2;
-            double y = py + life * 4.0;
-            double z = pz + Math.sin(a) * r + Math.cos(t + i) * 0.2;
-            double size = 0.05 + Gfx.rnd(i, 45) * 0.09;
-            float al = (float)Math.sin(Math.PI * life);
-            int col = Gfx.color("bubbles", Gfx.rnd(i, 46));
-
-            for (int k = 0; k < 12; k++) {
-               double b0 = k * Math.PI / 6.0;
-               double b1 = (k + 1) * Math.PI / 6.0;
-               Gfx.line(x + (Gfx.rx * Math.cos(b0) + Gfx.ux * Math.sin(b0)) * size, y + Gfx.uy * Math.sin(b0) * size,
-                     z + (Gfx.rz * Math.cos(b0) + Gfx.uz * Math.sin(b0)) * size,
-                     x + (Gfx.rx * Math.cos(b1) + Gfx.ux * Math.sin(b1)) * size, y + Gfx.uy * Math.sin(b1) * size,
-                     z + (Gfx.rz * Math.cos(b1) + Gfx.uz * Math.sin(b1)) * size, 0.012, 0.012, col, al * 0.8F, al * 0.8F);
-            }
-
-            Gfx.glow(x, y + size * 0.4, z, size * 0.35, 0xFFFFFFFF, al * 0.6F);
-         }
+         cells(cam, px, pz, 3.0, 10.0, 1, 41, (wx, wz, h, fade) -> {
+            double[] r = random(h);
+            double base = cam.y + py - 0.5;
+            double wy = wrap(r[2] * 5.0 + t * (0.25 + r[3] * 0.35), base, 5.0);
+            float al = (float)(fade * Math.min(1.0, Math.sin(Math.PI * (wy - base) / 5.0) * 2.0));
+            double x = wx + Math.sin(t * 0.8 + r[0] * 6.0) * 0.25 - cam.x;
+            double z = wz + Math.cos(t * 0.7 + r[1] * 6.0) * 0.25 - cam.z;
+            bubble(x, wy - cam.y, z, 0.06 + r[4] * 0.1, Gfx.color("bubbles", r[5]), al);
+         });
       }
 
       if (Config.get("constellation")) {
-         double[][] pts = new double[22][];
-
-         for (int i = 0; i < pts.length; i++) {
-            double a = Gfx.rnd(i, 51) * 6.283 + t * 0.12;
-            double r = 2.0 + Gfx.rnd(i, 52) * 3.0;
-            pts[i] = new double[]{px + Math.cos(a) * r, py + 0.6 + Gfx.rnd(i, 53) * 2.6 + Math.sin(t * 0.7 + i) * 0.2, pz + Math.sin(a) * r};
-         }
-
+         List<double[]> pts = new ArrayList<>();
+         double base = cam.y + py - 0.2;
+         cells(cam, px, pz, 3.0, 9.0, 1, 51, (wx, wz, h, fade) -> {
+            double[] r = random(h);
+            double wy = wrap(r[2] * 4.0, base, 4.0);
+            double a = fade * Math.min(1.0, Math.sin(Math.PI * (wy - base) / 4.0) * 2.5);
+            pts.add(new double[]{wx - cam.x, wy - cam.y + Math.sin(t * 0.7 + r[0] * 6.0) * 0.12, wz - cam.z, a});
+         });
          int col = Gfx.color("constellation", 0.5);
 
-         for (int i = 0; i < pts.length; i++) {
-            Gfx.glow(pts[i][0], pts[i][1], pts[i][2], 0.09, col, 0.9F);
+         for (int i = 0; i < pts.size(); i++) {
+            double[] p = pts.get(i);
+            Gfx.glow(p[0], p[1], p[2], 0.1, col, (float)p[3] * 0.9F);
+            Gfx.glow(p[0], p[1], p[2], 0.03, 0xFFFFFFFF, (float)p[3]);
 
-            for (int j = i + 1; j < pts.length; j++) {
-               double dx = pts[i][0] - pts[j][0];
-               double dy = pts[i][1] - pts[j][1];
-               double dz = pts[i][2] - pts[j][2];
+            for (int j = i + 1; j < pts.size(); j++) {
+               double[] q = pts.get(j);
+               double dx = p[0] - q[0];
+               double dy = p[1] - q[1];
+               double dz = p[2] - q[2];
                double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-               if (d < 2.4) {
-                  float al = (float)(1.0 - d / 2.4) * 0.8F;
-                  Gfx.line(pts[i][0], pts[i][1], pts[i][2], pts[j][0], pts[j][1], pts[j][2], 0.014, 0.014, col, al, al);
+               if (d < 3.6) {
+                  float al = (float)((1.0 - d / 3.6) * Math.min(p[3], q[3]));
+                  Gfx.line(p[0], p[1], p[2], q[0], q[1], q[2], 0.016, 0.016, col, al, al);
                }
             }
          }
       }
 
       if (Config.get("lanterns")) {
-         for (int i = 0; i < 24; i++) {
-            double life = (t * 0.018 + Gfx.rnd(i, 61)) % 1.0;
-            double a = Gfx.rnd(i, 62) * 6.283;
-            double r = 8.0 + Gfx.rnd(i, 63) * 18.0;
-            double x = px + Math.cos(a) * r + Math.sin(t * 0.2 + i) * 0.8;
-            double y = py + 1.0 + life * 18.0;
-            double z = pz + Math.sin(a) * r;
-            float al = (float)Math.min(1.0, Math.sin(Math.PI * life) * 2.0);
+         cells(cam, px, pz, 9.0, 30.0, 1, 61, (wx, wz, h, fade) -> {
+            double[] r = random(h);
+            double base = cam.y + py;
+            double wy = wrap(r[2] * 20.0 + t * 0.35, base, 20.0);
+            float al = (float)(fade * Math.min(1.0, Math.sin(Math.PI * (wy - base) / 20.0) * 2.0));
+            double x = wx + Math.sin(t * 0.2 + r[0] * 6.0) * 0.8 - cam.x;
+            double y = wy - cam.y + 1.0;
+            double z = wz - cam.z;
             Gfx.line(x, y - 0.22, z, x, y + 0.22, z, 0.2, 0.2, 0xFFFF9A3C, al * 0.85F, al * 0.85F);
             Gfx.glow(x, y, z, 0.8, 0xFFFF7A1F, al * 0.3F);
             Gfx.glow(x, y - 0.14, z, 0.1, 0xFFFFF0B0, al);
-         }
+         });
       }
 
       LivingEntity target = Combat.target;
@@ -229,22 +215,162 @@ public final class More {
       }
    }
 
-   private static void falling(double px, double py, double pz, double t, int n) {
+   interface Cell {
+      void draw(double worldX, double worldZ, int hash, double fade);
+   }
+
+   /** Обходит клетки мира вокруг игрока. Положение частиц зависит только от клетки, а не от игрока. */
+   static void cells(Vec3d cam, double px, double pz, double size, double radius, int per, int salt, Cell out) {
+      double cx = cam.x + px;
+      double cz = cam.z + pz;
+
+      for (int ix = MathHelper.floor((cx - radius) / size); ix <= MathHelper.floor((cx + radius) / size); ix++) {
+         for (int iz = MathHelper.floor((cz - radius) / size); iz <= MathHelper.floor((cz + radius) / size); iz++) {
+            for (int k = 0; k < per; k++) {
+               int h = ix * 73856093 ^ iz * 19349663 ^ (k + salt) * 83492791;
+               h ^= h >>> 13;
+               h *= 1274126177;
+               h ^= h >>> 16;
+               double wx = (ix + (h & 1023) / 1024.0) * size;
+               double wz = (iz + (h >>> 10 & 1023) / 1024.0) * size;
+               double d = Math.sqrt((wx - cx) * (wx - cx) + (wz - cz) * (wz - cz));
+               double fade = Math.min(1.0, (radius - d) / (radius * 0.35));
+               if (fade > 0.0) {
+                  out.draw(wx, wz, h, fade);
+               }
+            }
+         }
+      }
+   }
+
+   static double[] random(int h) {
+      double[] r = new double[6];
+
+      for (int i = 0; i < 6; i++) {
+         h = h * 1103515245 + 12345;
+         r[i] = (h >>> 8 & 0xFFFF) / 65536.0;
+      }
+
+      return r;
+   }
+
+   /** Высота в мире, перенесённая в окно [base, base + period). */
+   static double wrap(double y, double base, double period) {
+      double m = (y - base) % period;
+      return base + (m < 0.0 ? m + period : m);
+   }
+
+   private static void bubble(double x, double y, double z, double size, int col, float al) {
+      for (int k = 0; k < 24; k++) {
+         double b0 = k * Math.PI / 12.0;
+         double b1 = (k + 1) * Math.PI / 12.0;
+         Gfx.line(x + (Gfx.rx * Math.cos(b0) + Gfx.ux * Math.sin(b0)) * size, y + Gfx.uy * Math.sin(b0) * size,
+               z + (Gfx.rz * Math.cos(b0) + Gfx.uz * Math.sin(b0)) * size,
+               x + (Gfx.rx * Math.cos(b1) + Gfx.ux * Math.sin(b1)) * size, y + Gfx.uy * Math.sin(b1) * size,
+               z + (Gfx.rz * Math.cos(b1) + Gfx.uz * Math.sin(b1)) * size, 0.012, 0.012, col, al * 0.8F, al * 0.8F);
+      }
+
+      Gfx.glow(x, y, z, size, col, al * 0.15F);
+      Gfx.glow(x - Gfx.rx * size * 0.35, y + size * 0.4, z - Gfx.rz * size * 0.35, size * 0.3, 0xFFFFFFFF, al * 0.8F);
+   }
+
+   /** Непрозрачные вещи (обычное смешивание): лепестки сакуры и объёмный нимб. */
+   static void solid(Vec3d cam, double t, double px, double py, double pz, double h, boolean third) {
+      if (Config.get("sakura")) {
+         int per = Math.max(1, Config.setting("sakura", "count") / 40);
+         cells(cam, px, pz, 3.0, 11.0, per, 31, (wx, wz, hash, fade) -> {
+            double[] r = random(hash);
+            double base = cam.y + py - 1.0;
+            double wy = wrap(r[2] * 8.0 - t * (0.45 + r[3] * 0.4), base, 8.0);
+            float al = (float)(fade * Math.min(1.0, Math.sin(Math.PI * (wy - base) / 8.0) * 3.0));
+            double x = wx + Math.sin(t * 1.1 + r[0] * 6.0) * 0.6 - cam.x;
+            double z = wz + Math.cos(t * 0.9 + r[1] * 6.0) * 0.6 - cam.z;
+            // две оси плоскости лепестка, кувыркаются в полёте
+            double s = t * (0.8 + r[4]) + r[0] * 6.0;
+            double q = 0.6 + Math.sin(t * 1.4 + r[1] * 6.0) * 0.7;
+            double[] a = new double[]{Math.cos(s), 0.0, Math.sin(s)};
+            double[] b = new double[]{-Math.sin(s) * Math.cos(q), Math.sin(q), Math.cos(s) * Math.cos(q)};
+            int tint = Config.setting("sakura", "color") == 0 ? 0xFFF4719F : Gfx.color("sakura", r[5]);
+            int tip = Ui.lerp(tint, 0xFFFFFFFF, 0.72F);
+            double y = wy - cam.y;
+            if (r[5] < 0.14) {
+               for (int i = 0; i < 5; i++) {
+                  double ang = i * Math.PI * 2.0 / 5.0;
+                  petal(x, y, z, a, b, ang, 0.13, tint, tip, al);
+               }
+
+               Gfx.glow(x, y + 0.004, z, 0.04, 0xFFFFD54A, al);
+               Gfx.glow(x, y - 0.004, z, 0.04, 0xFFFFD54A, al);
+            } else {
+               petal(x, y, z, a, b, 0.0, 0.15, tint, tip, al);
+            }
+         });
+      }
+
+      if (third && Config.get("halo")) {
+         halo(px, py + h + 0.28 + Math.sin(t * 2.0) * 0.03, pz, t);
+      }
+   }
+
+   /** Лепесток сакуры: сердечко с выемкой на конце. */
+   private static void petal(double x, double y, double z, double[] a, double[] b, double ang, double len,
+         int base, int tip, float al) {
+      double[][] shape = new double[][]{{0.0, 0.0}, {0.3, 0.3}, {0.68, 0.43}, {0.98, 0.24}, {0.8, 0.0},
+            {0.98, -0.24}, {0.68, -0.43}, {0.3, -0.3}};
+      double c = Math.cos(ang);
+      double s = Math.sin(ang);
+      double[][] p = new double[shape.length][];
+      int[] col = new int[shape.length];
+
+      for (int i = 0; i < shape.length; i++) {
+         double u = shape[i][0] * c - shape[i][1] * s;
+         double v = shape[i][0] * s + shape[i][1] * c;
+         p[i] = new double[]{x + (a[0] * u + b[0] * v) * len, y + (a[1] * u + b[1] * v) * len, z + (a[2] * u + b[2] * v) * len};
+         col[i] = Ui.lerp(base, tip, (float)Math.min(1.0, shape[i][0] * 1.1));
+      }
+
+      double mu = 0.5 * c;
+      double mv = 0.5 * s;
+      double cx = x + (a[0] * mu + b[0] * mv) * len;
+      double cy = y + (a[1] * mu + b[1] * mv) * len;
+      double cz = z + (a[2] * mu + b[2] * mv) * len;
+      int mid = Ui.lerp(base, tip, 0.55F);
+
+      for (int i = 0; i < shape.length; i++) {
+         int j = (i + 1) % shape.length;
+         Gfx.quad(cx, cy, cz, mid, al, p[i][0], p[i][1], p[i][2], col[i], al,
+               p[j][0], p[j][1], p[j][2], col[j], al, cx, cy, cz, mid, al);
+      }
+   }
+
+   /** Объёмный нимб: тор с простым освещением, слегка покачивается. */
+   private static void halo(double x, double y, double z, double t) {
+      int n = 40;
+      int m = 12;
+      int base = Gfx.color("halo", 0.0);
+      double tiltX = Math.sin(t * 1.3) * 0.12;
+      double tiltZ = Math.cos(t * 1.1) * 0.12;
+
       for (int i = 0; i < n; i++) {
-         double life = (t * (0.08 + Gfx.rnd(i, 31) * 0.07) + Gfx.rnd(i, 32)) % 1.0;
-         double a = Gfx.rnd(i, 33) * 6.283;
-         double r = 1.0 + Gfx.rnd(i, 34) * 11.0;
-         double x = px + Math.cos(a) * r + Math.sin(t * 1.1 + i) * 0.5 + life * 1.5;
-         double y = py + 6.0 - life * 6.5;
-         double z = pz + Math.sin(a) * r + Math.cos(t * 0.9 + i) * 0.5;
-         double spin = t * 2.0 + i;
-         double sx = Math.cos(spin) * 0.09;
-         double sz = Math.sin(spin) * 0.09;
-         double sy = Math.sin(spin * 1.3) * 0.05;
-         float al = (float)Math.min(1.0, Math.sin(Math.PI * life) * 3.0) * 0.85F;
-         int col = Config.setting("sakura", "color") == 0 ? 0xFFFF9CC8 : Gfx.color("sakura", Gfx.rnd(i, 35));
-         Gfx.quad(x - sx, y, z - sz, col, al, x + sz * 0.6, y + sy, z - sx * 0.6, col, al * 0.7F,
-               x + sx, y, z + sz, col, al, x - sz * 0.6, y - sy, z + sx * 0.6, col, al * 0.7F);
+         for (int j = 0; j < m; j++) {
+            double[][] p = new double[4][];
+            int[] col = new int[4];
+
+            for (int k = 0; k < 4; k++) {
+               double u = (i + (k == 1 || k == 2 ? 1 : 0)) * Math.PI * 2.0 / n;
+               double v = (j + (k >= 2 ? 1 : 0)) * Math.PI * 2.0 / m;
+               double ring = 0.3 + 0.05 * Math.cos(v);
+               double ox = Math.cos(u) * ring;
+               double oz = Math.sin(u) * ring;
+               p[k] = new double[]{x + ox, y + 0.05 * Math.sin(v) + ox * tiltX + oz * tiltZ, z + oz};
+               double light = Math.cos(v) * Math.cos(u - t * 1.5) * 0.45 + Math.sin(v) * 0.8;
+               col[k] = light > 0.0 ? Ui.lerp(base, 0xFFFFFFFF, (float)Math.min(1.0, light * light * 1.3))
+                     : Ui.lerp(base, 0xFF4A3510, (float)Math.min(0.75, -light));
+            }
+
+            Gfx.quad(p[0][0], p[0][1], p[0][2], col[0], 1.0F, p[1][0], p[1][1], p[1][2], col[1], 1.0F,
+                  p[2][0], p[2][1], p[2][2], col[2], 1.0F, p[3][0], p[3][1], p[3][2], col[3], 1.0F);
+         }
       }
    }
 

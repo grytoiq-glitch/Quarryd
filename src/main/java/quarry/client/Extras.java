@@ -142,7 +142,7 @@ public class Extras {
          footsteps(cam, now);
       }
 
-      if (Config.get("magiccircle")) {
+      if (third && Config.get("magiccircle")) {
          magicCircle(px, py + 0.03, pz, t);
       }
 
@@ -154,12 +154,12 @@ public class Extras {
          phantoms(cam, now);
       }
 
-      if (Config.get("dragon")) {
+      if (third && Config.get("dragon")) {
          dragons(px, py, pz, t, third);
       }
 
       if (Config.get("fireflies")) {
-         fireflies(px, py, pz, t);
+         fireflies(cam, px, py, pz, t);
       }
 
       if (Config.get("projtrails")) {
@@ -171,6 +171,12 @@ public class Extras {
       }
 
       More.world(cam, pt, t, px, py, pz, p.getHeight(), third);
+      if (Config.get("sakura") || third && Config.get("halo")) {
+         Gfx.layer(consumers.getBuffer(RenderLayer.getDebugQuads()));
+         More.solid(cam, t, px, py, pz, p.getHeight(), third);
+         Gfx.layer(consumers.getBuffer(RenderLayer.getLightning()));
+      }
+
       if (!HOLES.isEmpty() || !BOLTS.isEmpty()) {
          boolean black = Config.setting("killfx", "color") == 6;
          // ядро дыры и чёрный цвет: на аддитивном слое чёрный невидим, поэтому обычное смешивание
@@ -354,20 +360,21 @@ public class Extras {
       }
    }
 
-   private static void fireflies(double x, double y, double z, double t) {
-      int n = Config.setting("fireflies", "count");
-
-      for (int i = 0; i < n; i++) {
-         double a = Gfx.rnd(i, 1) * 6.283 + t * (Gfx.rnd(i, 2) - 0.5) * 0.5;
-         double r = 1.5 + Gfx.rnd(i, 3) * 9.0;
-         double fx = x + Math.cos(a) * r + Math.sin(t * 0.7 + i) * 0.6;
-         double fz = z + Math.sin(a) * r + Math.cos(t * 0.6 + i * 2.0) * 0.6;
-         double fy = y + 0.3 + Gfx.rnd(i, 4) * 3.5 + Math.sin(t * 1.3 + i * 1.7) * 0.35;
-         float blink = (float)(0.55 + 0.45 * Math.sin(t * (1.5 + Gfx.rnd(i, 5) * 2.0) + i));
-         int col = Gfx.color("fireflies", Gfx.rnd(i, 6));
-         Gfx.glow(fx, fy, fz, 0.16, col, 0.45F * blink);
-         Gfx.glow(fx, fy, fz, 0.035, 0xFFFFFFFF, blink);
-      }
+   /** Светлячки привязаны к клеткам мира: идёшь вперёд, и они остаются позади. */
+   private static void fireflies(Vec3d cam, double px, double py, double pz, double t) {
+      int per = Math.max(1, Config.setting("fireflies", "count") / 28);
+      More.cells(cam, px, pz, 4.0, 12.0, per, 11, (wx, wz, h, fade) -> {
+         double[] r = More.random(h);
+         double x = wx + Math.sin(t * 0.5 + r[0] * 6.0) * 0.9 - cam.x;
+         double z = wz + Math.cos(t * 0.4 + r[1] * 6.0) * 0.9 - cam.z;
+         double wy = More.wrap(r[2] * 5.0 + Math.sin(t * 0.9 + r[3] * 6.0) * 0.4, cam.y + py - 0.5, 5.0);
+         double u = (wy - (cam.y + py - 0.5)) / 5.0;
+         float a = (float)(fade * Math.min(1.0, Math.sin(Math.PI * u) * 2.5));
+         float blink = (float)(0.55 + 0.45 * Math.sin(t * (1.5 + r[4] * 2.0) + r[0] * 9.0)) * a;
+         int col = Gfx.color("fireflies", r[5]);
+         Gfx.glow(x, wy - cam.y, z, 0.16, col, 0.45F * blink);
+         Gfx.glow(x, wy - cam.y, z, 0.035, 0xFFFFFFFF, blink);
+      });
    }
 
    private static void shots(Vec3d cam, long now) {

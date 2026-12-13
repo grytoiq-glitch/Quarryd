@@ -27,9 +27,9 @@ public class Config {
    };
    public static final String[][] FEATURES = new String[][]{
       {"New", "halo", "Halo", "Светящийся нимб над головой (видно в F5)"},
-      {"New", "orbs", "Orbit Orbs", "Сферы со шлейфами летают вокруг вас"},
-      {"New", "saturn", "Saturn Rings", "Наклонные кольца, как у Сатурна"},
-      {"New", "tornado", "Tornado Aura", "Вихрь из света вокруг персонажа"},
+      {"New", "orbs", "Orbit Orbs", "Сферы со шлейфами летают вокруг вас (видно в F5)"},
+      {"New", "saturn", "Saturn Rings", "Наклонные кольца, как у Сатурна (видно в F5)"},
+      {"New", "tornado", "Tornado Aura", "Вихрь из света вокруг персонажа (видно в F5)"},
       {"New", "sakura", "Sakura", "Падающие лепестки сакуры"},
       {"New", "bubbles", "Bubbles", "Мыльные пузыри, плывущие вверх"},
       {"New", "constellation", "Constellation", "Созвездие из точек и линий вокруг вас"},
@@ -45,8 +45,8 @@ public class Config {
       {"New", "skyfx", "Sky Shaders", "Небо: галактика с туманностями, закатный градиент или звездопад"},
       {"New", "meteors", "Meteor Shower", "Метеоры с огненными хвостами по всему небу"},
       {"New", "wings", "Wings", "Светящиеся машущие крылья за спиной (видно в F5)"},
-      {"New", "magiccircle", "Magic Circle", "Вращающаяся магическая печать под ногами"},
-      {"New", "dragon", "Dragon Aura", "Два световых дракона кружат вокруг вас по спирали"},
+      {"New", "magiccircle", "Magic Circle", "Вращающаяся магическая печать под ногами (видно в F5)"},
+      {"New", "dragon", "Dragon Aura", "Два световых дракона кружат вокруг вас по спирали (видно в F5)"},
       {"New", "fireflies", "Fireflies", "Светлячки, мерцающие вокруг вас"},
       {"New", "footsteps", "Footsteps", "Светящиеся следы, которые плавно гаснут"},
       {"New", "phantom", "Phantom Dash", "Световые силуэты позади при беге и прыжках (видно в F5)"},
@@ -755,7 +755,7 @@ public class Config {
    public static final Map<String, Float> HUD_SCALE = new HashMap<>();
    private static int theme = 0;
    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("quarry_client.json");
-   public static final String VERSION = "1.3";
+   public static final String VERSION = "1.4";
 
    private static String[] fxColors() {
       return new String[]{"Theme", "Rainbow", "White", "Red", "Gold", "Cyan", "Black"};

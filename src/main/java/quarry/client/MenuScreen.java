@@ -14,7 +14,7 @@ import net.minecraft.client.gui.screen.Screen;
 public class MenuScreen extends Screen {
    private static final String[] CATS = new String[]{"New", "Visuals", "Interface", "Helper"};
    private static final String[] CAT_NAMES = new String[]{"New", "Visuals", "Interface", "Helper"};
-   private static final String[] CAT_ICONS = new String[]{"spark", "drop", "layers", "gear"};
+   private static final String[] CAT_ICONS = new String[]{"new", "visuals", "interface", "helper"};
    private static final int W = 500;
    private static final int H = 310;
    private static final int SIDE_W = 136;
@@ -47,7 +47,11 @@ public class MenuScreen extends Screen {
    private boolean closing = false;
    private long closeStart = 0L;
    private final Smooth settingsAnim = new Smooth();
-   private final Map<String, Float> anim = new HashMap<>();
+   private final Smooth scrollAnim = new Smooth();
+   private final Smooth pageAnim = new Smooth();
+   private final Smooth navAnim = new Smooth(-1.0F);
+   private final Map<String, Smooth> smooths = new HashMap<>();
+   private String page = "";
    private final List<MenuScreen.Hit> hits = new ArrayList<>();
    private final List<MenuScreen.Row> rows = new ArrayList<>();
 
@@ -82,7 +86,7 @@ public class MenuScreen extends Screen {
          float c = Math.min(1.0F, (float)(now - this.closeStart) / 190.0F);
          p = 1.0F - c * c;
       } else {
-         float o = Math.min(1.0F, (float)(now - this.opened) / 230.0F);
+         float o = Math.min(1.0F, (float)(now - this.opened) / 320.0F);
          p = 1.0F - (1.0F - o) * (1.0F - o) * (1.0F - o);
       }
 
@@ -97,6 +101,10 @@ public class MenuScreen extends Screen {
       } finally {
          Ui.GA = 1.0F;
       }
+   }
+
+   private float ease(String key, boolean on, float speed) {
+      return this.smooths.computeIfAbsent(key, k -> new Smooth(on && k.startsWith("t_") ? 1.0F : 0.0F)).to(on ? 1.0F : 0.0F, speed);
    }
 
    private static void frost(DrawContext ctx, int x, int y, int w, int h, int r) {
@@ -176,6 +184,15 @@ public class MenuScreen extends Screen {
       Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, shown, w - 46), x + 30, py + 59, this.query.isEmpty() ? 0x90FFFFFF : -1, false);
       this.hits.add(new MenuScreen.Hit(x + 8, py + 52, w - 16, 22, () -> this.searching = true, null));
       int y = py + 86;
+      int selected = !this.query.isEmpty() ? -1 : (themes ? CATS.length : tab);
+      if (selected >= 0) {
+         float target = py + 86 + selected * 28 + (selected == CATS.length ? 8 : 0);
+         if (this.navAnim.v < 0.0F) {
+            this.navAnim.snap(target);
+         }
+
+         Ui.rrect(ctx, x + 7, Math.round(this.navAnim.to(target, 16.0F)), w - 14, 24, 8, acc | 0xFF000000);
+      }
 
       for (int i = 0; i < CATS.length; i++) {
          this.navItem(ctx, x + 7, y, w - 14, CAT_NAMES[i], CAT_ICONS[i], !themes && this.query.isEmpty() && tab == i, acc);
@@ -191,7 +208,7 @@ public class MenuScreen extends Screen {
       }
 
       y += 8;
-      this.navItem(ctx, x + 7, y, w - 14, "Themes", "flake", themes && this.query.isEmpty(), acc);
+      this.navItem(ctx, x + 7, y, w - 14, "Themes", "themes", themes && this.query.isEmpty(), acc);
       this.hits.add(new MenuScreen.Hit(x + 7, y, w - 14, 24, () -> {
          themes = true;
          this.query = "";
@@ -201,11 +218,7 @@ public class MenuScreen extends Screen {
    }
 
    private void navItem(DrawContext ctx, int x, int y, int w, String name, String icon, boolean selected, int acc) {
-      if (selected) {
-         Ui.rrect(ctx, x, y, w, 24, 8, acc | 0xFF000000);
-      }
-
-      Ui.icon(ctx, icon, x + 8, y + 8, 1, -1);
+      Ui.tex(ctx, "cat_" + icon, x + 7.0F, y + 6.0F, 12.0F, 12.0F, 64, -1);
       Ui.draw(ctx, this.textRenderer, name, x + 24, y + 8, -1, false);
    }
 
@@ -275,26 +288,55 @@ public class MenuScreen extends Screen {
 
       this.maxScroll = first;
       this.scroll = Math.max(0, Math.min(this.maxScroll, this.scroll));
-      int cy = y;
+      String now = tab + "|" + q;
+      if (!now.equals(this.page)) {
+         this.page = now;
+         this.pageAnim.snap(0.0F);
+         this.scrollAnim.snap(0.0F);
+      }
 
-      for (int i = this.scroll; i < lines.size() && cy + lineH(lines.get(i)) <= y + h; i++) {
-         Object line = lines.get(i);
-         if (line instanceof String title) {
-            Ui.text(ctx, this.textRenderer, title, x + 2, cy + 5, -1, 1.3F, true, true);
-         } else {
-            List<?> pair = (List<?>)line;
+      float in = this.pageAnim.to(1.0F, 11.0F);
+      float target = 0.0F;
 
-            for (int k = 0; k < pair.size(); k++) {
-               this.card(ctx, (String[])pair.get(k), x + k * (CARD_W + 6), cy, mx, my, delta, acc);
+      for (int i = 0; i < this.scroll; i++) {
+         target += lineH(lines.get(i));
+      }
+
+      float off = this.scrollAnim.to(target, 15.0F);
+      float cy = y - off;
+      float alpha = Ui.GA;
+
+      for (Object line : lines) {
+         int lh = lineH(line);
+         // строки у края плавно исчезают вместо обрезания
+         float over = Math.max(y - cy, cy + lh - (y + h));
+         float vis = 1.0F - Math.max(0.0F, Math.min(1.0F, over / (lh * 0.6F)));
+         if (vis > 0.02F) {
+            Ui.GA = alpha * vis * in;
+            ctx.getMatrices().push();
+            ctx.getMatrices().translate((1.0F - in) * 18.0F, cy - Math.round(cy), 0.0F);
+            int ry = Math.round(cy);
+            if (line instanceof String title) {
+               Ui.text(ctx, this.textRenderer, title, x + 2, ry + 5, -1, 1.3F, true, true);
+            } else {
+               List<?> pair = (List<?>)line;
+
+               for (int k = 0; k < pair.size(); k++) {
+                  this.card(ctx, (String[])pair.get(k), x + k * (CARD_W + 6), ry, mx, my, delta, acc);
+               }
             }
+
+            ctx.getMatrices().pop();
          }
 
-         cy += lineH(line);
+         cy += lh;
       }
+
+      Ui.GA = alpha;
 
       if (this.maxScroll > 0) {
          int barH = Math.max(24, h * (lines.size() - this.maxScroll) / lines.size());
-         Ui.rrect(ctx, x + 2 * CARD_W + 9, y + (h - barH) * this.scroll / this.maxScroll, 3, barH, 1, 0x80FFFFFF);
+         Ui.rrect(ctx, x + 2 * CARD_W + 9, y + Math.round((h - barH) * Math.min(1.0F, off / Math.max(1.0F, target) * this.scroll / this.maxScroll)), 3, barH, 1, 0x80FFFFFF);
       }
    }
 
@@ -305,10 +347,9 @@ public class MenuScreen extends Screen {
    private void card(DrawContext ctx, String[] f, int bx, int by, int mx, int my, float delta, int acc) {
       boolean hov = mx >= bx && mx < bx + CARD_W && my >= by && my < by + 36;
       boolean on = Config.get(f[1]);
-      float a = this.anim.getOrDefault(f[1], on ? 1.0F : 0.0F);
-      a += ((on ? 1.0F : 0.0F) - a) * Math.min(1.0F, delta * 0.5F);
-      this.anim.put(f[1], a);
-      Ui.rrect(ctx, bx, by, CARD_W, 36, 10, hov ? 0xA0556283 : 0x80465370);
+      float a = this.ease("t_" + f[1], on, 14.0F);
+      float hv = this.ease("h_" + f[1], hov, 12.0F);
+      Ui.rrect(ctx, bx, by, CARD_W, 36, 10, Ui.lerp(0x80465370, 0xB0617096, hv));
       Ui.cracks(ctx, bx, by, CARD_W, 36, 10, 0x50);
       Ui.ring(ctx, bx, by, CARD_W, 36, 10, Ui.lerp(0x20FFFFFF, acc, a * 0.6F));
       int textW = CARD_W - 46;
@@ -456,7 +497,8 @@ public class MenuScreen extends Screen {
 
       int n = this.dropRows(s);
       this.dropScroll = Math.max(0, Math.min(s.choices().length - n, this.dropScroll));
-      float open = Math.min(1.0F, (System.currentTimeMillis() - this.dropAt) / 130.0F);
+      float lin = Math.min(1.0F, (System.currentTimeMillis() - this.dropAt) / 220.0F);
+      float open = 1.0F - (1.0F - lin) * (1.0F - lin) * (1.0F - lin);
       int h = Math.round((n * DROP_ROW + 8) * (0.4F + 0.6F * open));
       Ui.rrect(ctx, this.dropX - 2, this.dropY + 2, DROP_W + 4, h + 2, 12, 0x50000000);
       Ui.rrect(ctx, this.dropX, this.dropY, DROP_W, h, 11, 0xFA2A3347);
