@@ -283,10 +283,6 @@ public class Ui {
       rrect(c, lane - 1, top + fall, 3, 4, 1, (alpha + 30) << 24 | 0xDDEEFF);
    }
 
-   public static void glass(DrawContext c, int x, int y, int w, int h, int r) {
-      glass(c, x, y, w, h, r, 0);
-   }
-
    /** Матовое стекло с трещинами и каплями, без бликов. tint = 0 или ARGB-подсветка (alpha = сила). */
    public static void glass(DrawContext c, int x, int y, int w, int h, int r, int tint) {
       if (w > 2 && h > 2) {
