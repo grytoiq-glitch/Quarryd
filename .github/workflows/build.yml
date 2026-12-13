@@ -20,3 +20,8 @@ jobs:
         with:
           name: quarry-client
           path: build/libs/quarry-client-*[0-9].jar
+      - name: Verify mixins
+        run: |
+          unzip -p build/libs/quarry-client-*[0-9].jar quarry-client-refmap.json | python3 -c 'import json,sys;d=json.load(sys.stdin)["mappings"];[print("REFMAP",k,v) for k,v in d.items() if "Fog" in k or "ItemPhys" in k]'
+          J=$(find . "$HOME/.gradle" -name '*.jar' -path '*minecraft*' -path '*yarn*' ! -name '*sources*' | head -5)
+          for j in $J; do echo "JAR $j"; javap -c -p -cp "$j" net.minecraft.client.render.entity.ItemEntityRenderer 2>/dev/null | grep -E 'void render\(|invoke' | sed 's/^/MC /'; javap -p -cp "$j" net.minecraft.client.render.BackgroundRenderer 2>/dev/null | grep applyFog | sed 's/^/MC /'; done
