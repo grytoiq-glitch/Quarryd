@@ -166,7 +166,10 @@ public class Fx {
       streak++;
       Extras.onKill(kx, ky + kh * 0.5, kz);
       if (Config.get("killfx")) {
-         KILLS.add(new double[]{kx, ky + kh * 0.5, kz, (double)System.currentTimeMillis(), (double)Config.setting("killfx", "style")});
+         if (Config.setting("killfx", "style") < 3) {
+            KILLS.add(new double[]{kx, ky + kh * 0.5, kz, (double)System.currentTimeMillis(), (double)Config.setting("killfx", "style")});
+         }
+
          if (KILLS.size() > 4) {
             KILLS.remove(0);
          }
@@ -219,7 +222,13 @@ public class Fx {
       }
    }
 
+   private static int forced = -1;
+
    private static int mix(int mode, double u, double time) {
+      if (forced >= 0) {
+         return forced;
+      }
+
       return mode == 1
          ? hsv((float)(u + time * 0.15), 0.6F, 1.0F)
          : Ui.lerp(Config.accent(), Config.accent2(), (float)(0.5 + 0.5 * Math.sin(u * 12.566 + time * 2.0)));
@@ -388,7 +397,9 @@ public class Fx {
                }
 
                if (bursts) {
-                  int bm = Config.setting("killfx", "color");
+                  int bc = Config.setting("killfx", "color");
+                  int bm = bc == 1 ? 1 : 0;
+                  forced = bc >= 2 && bc <= 5 ? Gfx.color("killfx", 0.0) & 0xFFFFFF : -1;
                   long nowK = System.currentTimeMillis();
                   Iterator<double[]> ki = KILLS.iterator();
 
@@ -456,6 +467,8 @@ public class Fx {
                      }
                   }
                }
+
+               forced = -1;
 
                if (hitsOn) {
                   int hm = Config.setting("hit_fx", "color");

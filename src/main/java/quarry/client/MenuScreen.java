@@ -20,6 +20,13 @@ public class MenuScreen extends Screen {
    private static final int SIDE_W = 136;
    private static final int CARD_W = 168;
    private static final int PANEL_TINT = 0x8C8FA6CC;
+   private static final int DROP_W = 108;
+   private static final int DROP_ROW = 18;
+   private String dropKey = null;
+   private int dropX;
+   private int dropY;
+   private int dropScroll = 0;
+   private long dropAt = 0L;
    private static int tab = 0;
    private static boolean themes = false;
    private int scroll = 0;
@@ -94,17 +101,20 @@ public class MenuScreen extends Screen {
 
    private static void frost(DrawContext ctx, int x, int y, int w, int h, int r) {
       Ui.rrectLow(ctx, x - 2, y + 4, w + 4, h + 1, r + 2, 0x30000000);
-      Ui.rrect(ctx, x, y, w, h, r, PANEL_TINT);
-      Ui.shards(ctx, x, y, w, h, r, 0x50);
-      Ui.rain(ctx, x, y, w, h);
+      Ui.rrect(ctx, x, y, w, h, r, Config.get("glassgui") ? 0x9A7E8798 : PANEL_TINT);
+      Ui.cracks(ctx, x, y, w, h, r, 0x60);
       Ui.ring(ctx, x, y, w, h, r, 0x30FFFFFF);
    }
 
    private void renderMenu(DrawContext ctx, int mouseX, int mouseY, float delta, float prog) {
       this.hits.clear();
       this.rows.clear();
+      if (this.settingsFor == null) {
+         this.dropKey = null;
+      }
+
       this.tip = null;
-      int acc = Config.accent();
+      int acc = Config.uiAccent();
       Ui.fill(ctx, 0, 0, this.width, this.height, 0x40000000);
       boolean xmas = Config.get("christmas");
       if (xmas && Config.setting("christmas", "menu_snow") == 1) {
@@ -134,6 +144,7 @@ public class MenuScreen extends Screen {
          float save = Ui.GA;
          Ui.GA = save * sa;
          this.drawSettings(ctx, px, py, acc);
+         this.drawDrop(ctx, mx, my, acc);
          Ui.GA = save;
       }
 
@@ -298,7 +309,7 @@ public class MenuScreen extends Screen {
       a += ((on ? 1.0F : 0.0F) - a) * Math.min(1.0F, delta * 0.5F);
       this.anim.put(f[1], a);
       Ui.rrect(ctx, bx, by, CARD_W, 36, 10, hov ? 0xA0556283 : 0x80465370);
-      Ui.shards(ctx, bx, by, CARD_W, 36, 10, 0x48);
+      Ui.cracks(ctx, bx, by, CARD_W, 36, 10, 0x50);
       Ui.ring(ctx, bx, by, CARD_W, 36, 10, Ui.lerp(0x20FFFFFF, acc, a * 0.6F));
       int textW = CARD_W - 46;
       Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, f[2], textW), bx + 9, by + 8, -1, false);
@@ -370,11 +381,17 @@ public class MenuScreen extends Screen {
          int v = Config.setting(this.settingsFor, s.key());
          Ui.draw(ctx, this.textRenderer, s.label(), this.sx + 14, ry + (s.choices() != null ? 9 : 4), -1, false);
          if (s.choices() != null) {
-            int pw = 80;
+            int pw = 92;
             int pxx = this.sx + this.sw - 12 - pw;
             Ui.rrect(ctx, pxx, ry + 3, pw, 20, 9, 0x80283044);
-            String val = Ui.trim(this.textRenderer, s.choices()[v], pw - 12);
-            Ui.draw(ctx, this.textRenderer, val, pxx + pw / 2 - Ui.w(this.textRenderer, val) / 2, ry + 9, -1, false);
+            String val = Ui.trim(this.textRenderer, s.choices()[v], pw - 30);
+            int sc = swatch(s.choices()[v]);
+            if (sc != 0) {
+               Ui.rrect(ctx, pxx + 7, ry + 9, 8, 8, 4, sc);
+            }
+
+            Ui.draw(ctx, this.textRenderer, val, pxx + (sc != 0 ? 20 : 9), ry + 9, -1, false);
+            Ui.draw(ctx, this.textRenderer, "v", pxx + pw - 12, ry + 8, 0xB0FFFFFF, false);
             this.rows.add(new MenuScreen.Row(s, this.sx + 6, ry, this.sw - 12, rh, 0, 0));
          } else {
             String val = String.valueOf(v);
@@ -393,6 +410,79 @@ public class MenuScreen extends Screen {
       }
 
       this.setMaxScroll = i < list.size() ? this.setScroll + 1 : this.setScroll;
+   }
+
+   /** Цвет кружка возле названия цвета; 0, если это не цвет. */
+   private static int swatch(String name) {
+      return switch (name) {
+         case "Theme" -> Config.accent() | 0xFF000000;
+         case "Rainbow" -> Fx.hsv(System.currentTimeMillis() % 3000L / 3000.0F, 0.7F, 1.0F) | 0xFF000000;
+         case "White" -> 0xFFFFFFFF;
+         case "Red" -> 0xFFFF3B4E;
+         case "Gold" -> 0xFFFFC23D;
+         case "Cyan", "Ice" -> 0xFF4FE3FF;
+         case "Black" -> 0xFF000000;
+         case "Purple", "Violet" -> 0xFF8B4DFF;
+         case "Pink", "Rose" -> 0xFFFF6FB5;
+         case "Blue" -> 0xFF4D8BFF;
+         case "Green" -> 0xFF3FD07A;
+         case "Ember", "Orange" -> 0xFFFF8A4B;
+         default -> 0;
+      };
+   }
+
+   private Config.Setting dropSetting() {
+      if (this.dropKey != null && this.settingsFor != null) {
+         for (Config.Setting s : Config.SETTINGS.getOrDefault(this.settingsFor, List.of())) {
+            if (s.key().equals(this.dropKey) && s.choices() != null) {
+               return s;
+            }
+         }
+      }
+
+      return null;
+   }
+
+   private int dropRows(Config.Setting s) {
+      return Math.min(s.choices().length, (H - 40) / DROP_ROW);
+   }
+
+   /** Выпадающий список вариантов поверх окна настроек. */
+   private void drawDrop(DrawContext ctx, int mx, int my, int acc) {
+      Config.Setting s = this.dropSetting();
+      if (s == null) {
+         return;
+      }
+
+      int n = this.dropRows(s);
+      this.dropScroll = Math.max(0, Math.min(s.choices().length - n, this.dropScroll));
+      float open = Math.min(1.0F, (System.currentTimeMillis() - this.dropAt) / 130.0F);
+      int h = Math.round((n * DROP_ROW + 8) * (0.4F + 0.6F * open));
+      Ui.rrect(ctx, this.dropX - 2, this.dropY + 2, DROP_W + 4, h + 2, 12, 0x50000000);
+      Ui.rrect(ctx, this.dropX, this.dropY, DROP_W, h, 11, 0xFA2A3347);
+      Ui.cracks(ctx, this.dropX, this.dropY, DROP_W, h, 11, 0x28);
+      Ui.ring(ctx, this.dropX, this.dropY, DROP_W, h, 11, 0x80FFFFFF);
+      int cur = Config.setting(this.settingsFor, s.key());
+
+      for (int k = 0; k < n; k++) {
+         int i = k + this.dropScroll;
+         int ry = this.dropY + 4 + k * DROP_ROW;
+         if (ry + DROP_ROW > this.dropY + h) {
+            break;
+         }
+
+         boolean hov = mx >= this.dropX && mx < this.dropX + DROP_W && my >= ry && my < ry + DROP_ROW;
+         if (i == cur || hov) {
+            Ui.rrect(ctx, this.dropX + 4, ry + 1, DROP_W - 8, DROP_ROW - 2, 7, i == cur ? acc & 0xFFFFFF | 0xD0000000 : 0x40FFFFFF);
+         }
+
+         int sc = swatch(s.choices()[i]);
+         if (sc != 0) {
+            Ui.rrect(ctx, this.dropX + 10, ry + 5, 8, 8, 4, sc);
+         }
+
+         Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, s.choices()[i], DROP_W - 30), this.dropX + (sc != 0 ? 23 : 11), ry + 5, -1, false);
+      }
    }
 
    private void toggleRow(DrawContext ctx, int ry, int acc) {
@@ -423,13 +513,28 @@ public class MenuScreen extends Screen {
       double mx = this.localX(mouseX);
       double my = this.localY(mouseY);
       this.searching = false;
+      Config.Setting drop = this.dropSetting();
+      if (drop != null) {
+         int k = (int)Math.floor((my - this.dropY - 4) / DROP_ROW);
+         if (mx >= this.dropX && mx < this.dropX + DROP_W && k >= 0 && k < this.dropRows(drop)) {
+            Config.setSetting(this.settingsFor, drop.key(), Math.min(drop.choices().length - 1, k + this.dropScroll));
+         }
+
+         this.dropKey = null;
+         return true;
+      }
+
       if (this.inSettings(mx, my)) {
          for (MenuScreen.Row r : this.rows) {
             if (mx >= r.x() && mx < r.x() + r.w() && my >= r.y() && my < r.y() + r.h()) {
                if (r.s().choices() != null) {
-                  int n = r.s().choices().length;
-                  int v = Config.setting(this.settingsFor, r.s().key());
-                  Config.setSetting(this.settingsFor, r.s().key(), (v + (button == 1 ? n - 1 : 1)) % n);
+                  this.dropKey = r.s().key();
+                  this.dropAt = System.currentTimeMillis();
+                  this.dropScroll = 0;
+                  int height = this.dropRows(r.s()) * DROP_ROW + 8;
+                  int bottom = (int)this.localY(this.height) - 4;
+                  this.dropX = r.x() + r.w() - DROP_W;
+                  this.dropY = r.y() + 24 + height <= bottom ? r.y() + 24 : Math.max((int)this.localY(0) + 4, bottom - height);
                } else if (button == 0) {
                   this.setSlider(r, mx);
                   this.dragRow = r;
@@ -480,7 +585,9 @@ public class MenuScreen extends Screen {
 
    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
       int step = (int)Math.signum(scrollY);
-      if (this.inSettings(this.localX(mx), this.localY(my))) {
+      if (this.dropSetting() != null) {
+         this.dropScroll -= step;
+      } else if (this.inSettings(this.localX(mx), this.localY(my))) {
          this.setScroll = Math.max(0, Math.min(this.setMaxScroll, this.setScroll - step));
       } else {
          this.scroll = Math.max(0, Math.min(this.maxScroll, this.scroll - step));

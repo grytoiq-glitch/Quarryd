@@ -1,6 +1,8 @@
 package quarry.client;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,7 +13,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.client.MinecraftClient;
@@ -19,9 +21,7 @@ import net.minecraft.client.MinecraftClient;
 @Environment(EnvType.CLIENT)
 public class Commands {
    public static void init() {
-      ClientCommandRegistrationCallback.EVENT
-         .register(
-            (ClientCommandRegistrationCallback)(dispatcher, registry) -> {
+      CommandDispatcher<FabricClientCommandSource> dispatcher = new CommandDispatcher<>();
                dispatcher.register(
                   (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)ClientCommandManager.literal("wp")
                               .then(
@@ -138,8 +138,40 @@ public class Commands {
                         return 1;
                      }))
                );
-            }
-         );
+      ClientSendMessageEvents.ALLOW_CHAT.register(message -> !run(dispatcher, message));
+   }
+
+   /** true, если это наша команда: тогда сообщение не уходит на сервер. */
+   private static boolean run(CommandDispatcher<FabricClientCommandSource> dispatcher, String message) {
+      if (!message.startsWith(".")) {
+         return false;
+      }
+
+      String[] parts = message.substring(1).trim().split(" +", 2);
+      String head = parts[0].equalsIgnoreCase("way") ? "wp" : parts[0].toLowerCase();
+      MinecraftClient mc = MinecraftClient.getInstance();
+      if (mc.getNetworkHandler() == null) {
+         return false;
+      }
+
+      FabricClientCommandSource source = (FabricClientCommandSource)(Object)mc.getNetworkHandler().getCommandSource();
+      String help = ".way add <name> | del <name> | list | clear\n.friend add <name> | del <name> | list\n.quarry save <name> | load <name> | list";
+      if (head.equals("help")) {
+         source.sendFeedback(Text.literal(help));
+         return true;
+      }
+
+      if (dispatcher.getRoot().getChild(head) == null) {
+         return false;
+      }
+
+      try {
+         dispatcher.execute(parts.length > 1 ? head + " " + parts[1] : head, source);
+      } catch (CommandSyntaxException e) {
+         source.sendFeedback(Text.literal(help));
+      }
+
+      return true;
    }
 
    private static Path dir() {

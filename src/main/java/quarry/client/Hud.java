@@ -97,6 +97,24 @@ public class Hud {
       G.getMatrices().pop();
    }
 
+   private static final java.util.Map<String, Integer> WIDTHS = new java.util.HashMap<>();
+
+   /** Ширина, которая не прыгает: цифры считаются нулями, и плашка никогда не сжимается. */
+   private static int stable(String key, String value, String template) {
+      String norm = value.replaceAll("[0-9]", "0");
+      return WIDTHS.merge(key, Math.max(Ui.width(TR, norm, true), Ui.width(TR, template, true)), Math::max);
+   }
+
+   private static String template(String id) {
+      if (id.contains("coord")) {
+         return "0000  000  0000  south";
+      } else if (id.contains("speed")) {
+         return "00.0 b/s";
+      } else {
+         return "000";
+      }
+   }
+
    static void card(int x, int y, int w, int h, int r) {
       Ui.glass(G, x, y, w, h, r);
    }
@@ -279,9 +297,9 @@ public class Hud {
          TextRenderer tr = mc.textRenderer;
          G = ctx;
          TR = tr;
-         int acc = Config.accent();
+         int acc = Config.uiAccent();
          ACC = acc;
-         ACC2 = Config.accent2();
+         ACC2 = Config.uiAccent2();
          int accDim = acc & 16777215;
          int sw = ctx.getScaledWindowWidth();
          int sh = ctx.getScaledWindowHeight();
@@ -326,6 +344,7 @@ public class Hud {
          Crosshair.render(ctx, mc);
          Crosshair.attack(ctx, mc);
          Crosshair.targetHealth(ctx, mc);
+         More.hud(ctx, mc, sw, sh);
          int bars = 0;
 
          try {
@@ -344,7 +363,7 @@ public class Hud {
             String fps = String.valueOf(mc.getCurrentFps());
             int bw = Ui.width(tr, brand, true);
             int uw = Ui.w(tr, user);
-            int fw = Ui.width(tr, fps, true);
+            int fw = stable("fps", fps, "0000");
             int lw = Ui.w(tr, "FPS");
             int w = 24 + (showName ? bw + uw + 14 : 0) + (showFps ? fw + lw + 3 + (showName ? 14 : 0) : 0) + 9;
             int ox = sw / 2 - w / 2;
@@ -509,7 +528,7 @@ public class Hud {
          if (pt > 0.01F) {
             String hs = String.format("%.1f / %.0f", tgtHp, tgtMax);
             String ds = String.format("%.1f m", tgtDist);
-            int wx = Math.max(150, Math.max(Ui.width(tr, tgtName, true), Ui.w(tr, hs)) + Ui.w(tr, ds) + 58);
+            int wx = 172;
             double[] tf = Config.HUD_POS.get("tgt");
             int tx = tf != null ? (int)Math.round(tf[0]) : sw / 2 + 28 + Math.round((1.0F - pt) * 14.0F);
             int ty = tf != null ? (int)Math.round(tf[1]) : sh / 2 + 20;
@@ -548,7 +567,7 @@ public class Hud {
                Ui.text(ctx, tr, letter, tx + 21 - (int)(Ui.width(tr, letter, true) * 0.8F), ty + 15, -1, 1.6F, true, false);
             }
 
-            Ui.text(ctx, tr, tgtName, tx + 41, ty + 8, -1, 1.0F, true, false);
+            Ui.text(ctx, tr, Ui.trim(tr, tgtName, wx - 92), tx + 41, ty + 8, -1, 1.0F, true, false);
             Ui.draw(ctx, tr, ds, tx + wx - 9 - Ui.w(tr, ds), ty + 8, 0xB0FFFFFF, false);
             Ui.draw(ctx, tr, hs, tx + 41, ty + 20, 0xC8FFFFFF, false);
             Ui.rrect(ctx, tx + 41, ty + 32, wx - 50, 5, 2, 0x70202A40);
@@ -651,6 +670,7 @@ public class Hud {
             w = Math.max(w, Ui.w(TR, r[0]) + Ui.w(TR, r[1]) + 44);
          }
 
+         w = WIDTHS.merge("potions", Math.max(w, 110), Math::max);
          int h = 24 + potRows.size() * 15;
          double[] f = Config.HUD_POS.get("potions");
          int x = f != null ? (int)Math.round(f[0]) : 6 - Math.round((1.0F - p) * 16.0F);
@@ -885,7 +905,7 @@ public class Hud {
             String[] t = Hud.LAST.get(id);
             if (t != null) {
                float sc = Hud.scaleOf(id);
-               int w = Ui.w(Hud.TR, t[0]) + (t[1].isEmpty() ? 0 : Ui.width(Hud.TR, t[1], true) + 7) + 26;
+               int w = Ui.w(Hud.TR, t[0]) + (t[1].isEmpty() ? 0 : Hud.stable("p_" + id, t[1], Hud.template(id)) + 7) + 26;
                int ws = Math.round((float)w * sc);
                int hs = Math.round(19.0F * sc);
                double[] f = Config.HUD_POS.get(id);

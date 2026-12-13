@@ -47,17 +47,18 @@ public class Extras {
    public static void onKill(double x, double y, double z) {
       long now = System.currentTimeMillis();
       seed++;
-      if (Config.get("blackhole")) {
+      if (Config.get("killfx") && Config.setting("killfx", "style") == 3) {
          HOLES.add(new double[]{x, y, z, now, seed});
       }
 
-      if (Config.get("thunder")) {
+      if (Config.get("killfx") && Config.setting("killfx", "style") == 4) {
          BOLTS.add(new double[]{x, y, z, now, seed});
       }
    }
 
    public static void tick(MinecraftClient mc) {
       ClientPlayerEntity p = mc.player;
+      More.tick(mc);
       if (p == null || mc.world == null) {
          STEPS.clear();
          PHANTOMS.clear();
@@ -169,8 +170,29 @@ public class Extras {
          bladeTrail(mc, pt, px, py, pz, third);
       }
 
-      blackHoles(cam, now);
-      bolts(cam, now);
+      More.world(cam, pt, t, px, py, pz, p.getHeight(), third);
+      if (!HOLES.isEmpty() || !BOLTS.isEmpty()) {
+         boolean black = Config.setting("killfx", "color") == 6;
+         // ядро дыры и чёрный цвет: на аддитивном слое чёрный невидим, поэтому обычное смешивание
+         Gfx.layer(consumers.getBuffer(RenderLayer.getDebugQuads()));
+         Gfx.dark = true;
+         for (double[] h : HOLES) {
+            double age = (now - h[3]) / 1800.0;
+            if (age < 0.7) {
+               holeCore(h[0] - cam.x, h[1] - cam.y + 0.3, h[2] - cam.z, 0.43 * Math.min(1.0, age / 0.15));
+            }
+         }
+
+         if (!black) {
+            Gfx.dark = false;
+            Gfx.layer(consumers.getBuffer(RenderLayer.getLightning()));
+         }
+
+         blackHoles(cam, now);
+         bolts(cam, now);
+         Gfx.dark = false;
+      }
+
       ps.pop();
    }
 
@@ -413,6 +435,21 @@ public class Extras {
       }
    }
 
+   /** Непрозрачный чёрный диск лицом к камере. */
+   private static void holeCore(double x, double y, double z, double core) {
+      for (int i = 0; i < 32; i++) {
+         double a0 = i * Math.PI / 16.0;
+         double a1 = (i + 1) * Math.PI / 16.0;
+         double x0 = x + (Gfx.rx * Math.cos(a0) + Gfx.ux * Math.sin(a0)) * core;
+         double y0 = y + Gfx.uy * Math.sin(a0) * core;
+         double z0 = z + (Gfx.rz * Math.cos(a0) + Gfx.uz * Math.sin(a0)) * core;
+         double x1 = x + (Gfx.rx * Math.cos(a1) + Gfx.ux * Math.sin(a1)) * core;
+         double y1 = y + Gfx.uy * Math.sin(a1) * core;
+         double z1 = z + (Gfx.rz * Math.cos(a1) + Gfx.uz * Math.sin(a1)) * core;
+         Gfx.quad(x, y, z, 0, 0.97F, x0, y0, z0, 0, 0.97F, x1, y1, z1, 0, 0.97F, x, y, z, 0, 0.97F);
+      }
+   }
+
    private static void blackHoles(Vec3d cam, long now) {
       for (Iterator<double[]> it = HOLES.iterator(); it.hasNext();) {
          double[] h = it.next();
@@ -434,7 +471,7 @@ public class Extras {
             for (int i = 0; i < 40; i++) {
                double a0 = i * Math.PI / 20.0 - age * 14.0;
                double a1 = a0 + Math.PI / 14.0;
-               int col = Gfx.color("blackhole", i / 40.0);
+               int col = Gfx.color("killfx", i / 40.0);
                Gfx.line(
                      x + (Gfx.rx * Math.cos(a0) + Gfx.ux * Math.sin(a0)) * core,
                      y + Gfx.uy * Math.sin(a0) * core,
@@ -450,7 +487,7 @@ public class Extras {
                double r = core + (1.0 - life) * 2.4;
                double a = Gfx.rnd(i + s, 2) * 6.283 + life * 5.0;
                double tilt = (Gfx.rnd(i + s, 3) - 0.5) * (1.0 - life) * 1.6;
-               int col = Gfx.color("blackhole", Gfx.rnd(i, 4));
+               int col = Gfx.color("killfx", Gfx.rnd(i, 4));
                Gfx.line(x + Math.cos(a) * r, y + tilt, z + Math.sin(a) * r,
                      x + Math.cos(a - 0.3) * (r + 0.2), y + tilt * 1.1, z + Math.sin(a - 0.3) * (r + 0.2),
                      0.05, 0.01, col, (float)life, 0.0F);
@@ -458,7 +495,7 @@ public class Extras {
          } else {
             double e = (age - 0.7) / 0.3;
             float a = (float)(1.0 - e);
-            int col = Gfx.color("blackhole", e);
+            int col = Gfx.color("killfx", e);
             Gfx.glow(x, y, z, 0.4 + e * 2.0, col, a * 0.8F);
             Gfx.ring(x, y, z, 0.3 + e * 4.0, 0.35, col, a);
             Gfx.ring(x, y, z, 0.2 + e * 2.6, 0.12, 0xFFFFFFFF, a * 0.8F);
@@ -480,7 +517,7 @@ public class Extras {
          double y = b[1] - cam.y - 0.9;
          double z = b[2] - cam.z;
          int s = (int)b[4] * 97 + (int)(age * 9.0);
-         int col = Gfx.color("thunder", 0.3);
+         int col = Gfx.color("killfx", 0.3);
          if (age < 0.55) {
             double cx = x;
             double cy = y;

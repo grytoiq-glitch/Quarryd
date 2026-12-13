@@ -83,7 +83,7 @@ public class Media {
       } else {
          String t = Ui.trim(font, title, 150);
          String a = Ui.trim(font, artist.isEmpty() ? "-" : artist, 150);
-         int w = Math.max(Ui.width(font, t, true), Ui.w(font, a)) + 54;
+         int w = 204;
          int h = 34;
          double[] f = Config.HUD_POS.get("media");
          int x = f != null ? (int)Math.round(f[0]) : sw / 2 - w / 2;

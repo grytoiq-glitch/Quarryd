@@ -42,7 +42,7 @@ public class AltScreen extends Screen {
       float t = Math.min(1.0F, (float)(System.currentTimeMillis() - this.born) / 220.0F);
       float e = 1.0F - (1.0F - t) * (1.0F - t) * (1.0F - t);
       Ui.GA = e;
-      int acc = Config.accent();
+      int acc = Config.uiAccent();
       g.fill(0, 0, this.width, this.height, (int)(176.0F * e) << 24);
       List<String> names = Alts.list();
       int rows = Math.min(8, names.size());

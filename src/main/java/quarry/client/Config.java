@@ -26,6 +26,22 @@ public class Config {
       -11930, -12599446, -5705544, -30133, -25994, -11826177, -33839, -13244720, -11826177, -12599446, -3557633, -19641
    };
    public static final String[][] FEATURES = new String[][]{
+      {"New", "halo", "Halo", "Светящийся нимб над головой (видно в F5)"},
+      {"New", "orbs", "Orbit Orbs", "Сферы со шлейфами летают вокруг вас"},
+      {"New", "saturn", "Saturn Rings", "Наклонные кольца, как у Сатурна"},
+      {"New", "tornado", "Tornado Aura", "Вихрь из света вокруг персонажа"},
+      {"New", "sakura", "Sakura", "Падающие лепестки сакуры"},
+      {"New", "bubbles", "Bubbles", "Мыльные пузыри, плывущие вверх"},
+      {"New", "constellation", "Constellation", "Созвездие из точек и линий вокруг вас"},
+      {"New", "lanterns", "Sky Lanterns", "Небесные фонарики улетают вверх"},
+      {"New", "targetbeam", "Target Beam", "Столб света над целью"},
+      {"New", "hitslash", "Hit Slash", "Росчерк клинка на цели при ударе"},
+      {"New", "shockwave", "Landing Wave", "Ударная волна при приземлении"},
+      {"New", "speedlines", "Speed Lines", "Линии скорости на экране во время бега"},
+      {"New", "vignette", "Vignette", "Мягкое свечение по краям экрана"},
+      {"New", "cinebars", "Cinematic Bars", "Чёрные полосы, как в кино"},
+      {"New", "hitmarker", "Hit Marker", "Крестик у прицела при попадании"},
+      {"Interface", "glassgui", "Glass GUI", "Треснутое стекло в меню и HUD, цвет не зависит от темы"},
       {"New", "skyfx", "Sky Shaders", "Небо: галактика с туманностями, закатный градиент или звездопад"},
       {"New", "meteors", "Meteor Shower", "Метеоры с огненными хвостами по всему небу"},
       {"New", "wings", "Wings", "Светящиеся машущие крылья за спиной (видно в F5)"},
@@ -36,8 +52,6 @@ public class Config {
       {"New", "phantom", "Phantom Dash", "Световые силуэты позади при беге и прыжках (видно в F5)"},
       {"New", "bladetrail", "Blade Trail", "Энергетический шлейф за оружием при ударе"},
       {"New", "projtrails", "Projectile Trails", "Цветные следы за стрелами, жемчугом и другими снарядами"},
-      {"New", "blackhole", "Black Hole", "Чёрная дыра на месте добитой цели: затягивает искры и взрывается"},
-      {"New", "thunder", "Thunder Strike", "Неоновая молния и трещины на земле при добивании (видно только вам)"},
       {"New", "customfog", "Custom Fog", "Свой цвет и плотность тумана"},
       {"New", "swinganim", "Swing Animations", "Новые анимации удара в виде от первого лица"},
       {"New", "itemphysics", "Item Physics", "Выброшенные предметы лежат на земле, а не крутятся в воздухе"},
@@ -258,7 +272,7 @@ public class Config {
             "Visuals",
             "killfx",
             "Kill Effect",
-            "\u042d\u0444\u0444\u0435\u043a\u0442, \u043a\u043e\u0433\u0434\u0430 \u0432\u044b \u0434\u043e\u0431\u0438\u0432\u0430\u0435\u0442\u0435 \u0446\u0435\u043b\u044c: \u0432\u0441\u043f\u044b\u0448\u043a\u0430, \u0434\u0443\u0445 \u0438\u043b\u0438 \u0432\u043e\u043b\u043d\u044b"
+            "\u042d\u0444\u0444\u0435\u043a\u0442, \u043a\u043e\u0433\u0434\u0430 \u0432\u044b \u0434\u043e\u0431\u0438\u0432\u0430\u0435\u0442\u0435 \u0446\u0435\u043b\u044c: вспышка, дух, волны, чёрная дыра или молния"
       },
       {
             "Visuals",
@@ -460,6 +474,19 @@ public class Config {
       }
    };
    public static final Map<String, List<Config.Setting>> SETTINGS = Map.ofEntries(
+      Map.entry("halo", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 4))),
+      Map.entry("orbs", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("count", "Amount", null, 1, 8, 3))),
+      Map.entry("saturn", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("tornado", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("sakura", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("count", "Amount", null, 20, 200, 80))),
+      Map.entry("bubbles", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 5))),
+      Map.entry("constellation", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("targetbeam", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("hitslash", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 2))),
+      Map.entry("shockwave", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("hitmarker", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 2))),
+      Map.entry("vignette", List.of(new Config.Setting("power", "Power", null, 10, 100, 45))),
+      Map.entry("cinebars", List.of(new Config.Setting("size", "Size", null, 4, 20, 10))),
       Map.entry("skyfx", List.of(new Config.Setting("style", "Style", new String[]{"Galaxy", "Sunset", "Starfall"}, 0, 0, 0), new Config.Setting("intensity", "Intensity", null, 10, 100, 80), new Config.Setting("night", "Night Only", onOff(), 0, 0, 0))),
       Map.entry("meteors", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 4), new Config.Setting("count", "Amount", null, 1, 16, 6))),
       Map.entry("wings", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("size", "Size", null, 60, 160, 100))),
@@ -470,8 +497,6 @@ public class Config {
       Map.entry("phantom", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
       Map.entry("bladetrail", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("weapons", "Weapons Only", onOff(), 0, 0, 1))),
       Map.entry("projtrails", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
-      Map.entry("blackhole", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
-      Map.entry("thunder", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 5))),
       Map.entry("customfog", List.of(new Config.Setting("color", "Color", new String[]{"Theme", "Purple", "Pink", "Blue", "Red", "Green", "White", "Black"}, 0, 0, 0), new Config.Setting("density", "Density", null, 0, 100, 50))),
       Map.entry("swinganim", List.of(new Config.Setting("style", "Style", new String[]{"Slash", "Spin", "Stab", "Chop", "Smooth"}, 0, 0, 0))),
       Map.entry(
@@ -529,8 +554,8 @@ public class Config {
       Map.entry(
          "killfx",
          List.of(
-            new Config.Setting("style", "Style", new String[]{"Burst", "Spirit", "Pulse"}, 0, 0, 0),
-            new Config.Setting("color", "Color", new String[]{"Theme", "Rainbow"}, 0, 0, 0),
+            new Config.Setting("style", "Style", new String[]{"Burst", "Spirit", "Pulse", "Black Hole", "Thunder"}, 0, 0, 0),
+            new Config.Setting("color", "Color", fxColors(), 0, 0, 0),
             new Config.Setting("sound", "Sound", onOff(), 0, 0, 1)
          )
       ),
@@ -730,10 +755,10 @@ public class Config {
    public static final Map<String, Float> HUD_SCALE = new HashMap<>();
    private static int theme = 0;
    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("quarry_client.json");
-   public static final String VERSION = "1.2";
+   public static final String VERSION = "1.3";
 
    private static String[] fxColors() {
-      return new String[]{"Theme", "Rainbow", "White", "Red", "Gold", "Cyan"};
+      return new String[]{"Theme", "Rainbow", "White", "Red", "Gold", "Cyan", "Black"};
    }
 
    private static String[] onOff() {
@@ -803,6 +828,15 @@ public class Config {
 
    public static int accent() {
       return THEME_COLORS[theme];
+   }
+
+   /** Цвет меню и HUD: при Glass GUI не зависит от темы. */
+   public static int uiAccent() {
+      return get("glassgui") ? 0xFF8FB4D8 : accent();
+   }
+
+   public static int uiAccent2() {
+      return get("glassgui") ? 0xFFD5E6F5 : accent2();
    }
 
    public static int accent2() {

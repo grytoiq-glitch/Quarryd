@@ -32,7 +32,18 @@ final class Gfx {
       uz = rx * fy;
    }
 
+   /** Всё рисуется чёрным (нужен обычный, не аддитивный слой). */
+   static boolean dark = false;
+
+   static void layer(VertexConsumer consumer) {
+      vc = consumer;
+   }
+
    private static void vtx(double x, double y, double z, int rgb, float a) {
+      if (dark) {
+         rgb = 0;
+      }
+
       int al = Math.max(0, Math.min(255, Math.round(a * 255.0F)));
       vc.vertex(m, (float)x, (float)y, (float)z).color(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, al);
    }
@@ -149,6 +160,8 @@ final class Gfx {
       switch (Config.setting(feature, "color")) {
          case 1:
             return Fx.hsv((float)(u + System.currentTimeMillis() % 6000L / 6000.0), 0.65F, 1.0F);
+         case 6:
+            return 0xFF000000;
          case 2:
             return 0xFFFFFFFF;
          case 3:

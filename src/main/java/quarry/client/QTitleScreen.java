@@ -62,8 +62,8 @@ public class QTitleScreen extends Screen {
 
    public void render(DrawContext g, int mx, int my, float delta) {
       MinecraftClient mc = MinecraftClient.getInstance();
-      int acc = Config.accent();
-      int acc2 = Config.accent2();
+      int acc = Config.uiAccent();
+      int acc2 = Config.uiAccent2();
       float t = (float)(System.currentTimeMillis() - this.born) / 1000.0F;
       float zoom = 1.05F + 0.02F * (float)Math.sin((double)t * 0.25);
       float ox = this.px.to(((float)mx - (float)this.width / 2.0F) * -0.012F, 4.0F);
