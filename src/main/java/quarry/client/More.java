@@ -119,8 +119,8 @@ public final class More {
       }
 
       if (Config.get("bubbles")) {
-         cells(cam, px, pz, 3.0, 10.0, 1, 41, (wx, wz, h, fade) -> {
-            double[] r = random(h);
+         cells(cam, px, pz, 3.0, 10.0, 1, 41, (wx, wz, hs, fade) -> {
+            double[] r = random(hs);
             double base = cam.y + py - 0.5;
             double wy = wrap(r[2] * 5.0 + t * (0.25 + r[3] * 0.35), base, 5.0);
             float al = (float)(fade * Math.min(1.0, Math.sin(Math.PI * (wy - base) / 5.0) * 2.0));
@@ -133,8 +133,8 @@ public final class More {
       if (Config.get("constellation")) {
          List<double[]> pts = new ArrayList<>();
          double base = cam.y + py - 0.2;
-         cells(cam, px, pz, 3.0, 9.0, 1, 51, (wx, wz, h, fade) -> {
-            double[] r = random(h);
+         cells(cam, px, pz, 3.0, 9.0, 1, 51, (wx, wz, hs, fade) -> {
+            double[] r = random(hs);
             double wy = wrap(r[2] * 4.0, base, 4.0);
             double a = fade * Math.min(1.0, Math.sin(Math.PI * (wy - base) / 4.0) * 2.5);
             pts.add(new double[]{wx - cam.x, wy - cam.y + Math.sin(t * 0.7 + r[0] * 6.0) * 0.12, wz - cam.z, a});
@@ -161,8 +161,8 @@ public final class More {
       }
 
       if (Config.get("lanterns")) {
-         cells(cam, px, pz, 9.0, 30.0, 1, 61, (wx, wz, h, fade) -> {
-            double[] r = random(h);
+         cells(cam, px, pz, 9.0, 30.0, 1, 61, (wx, wz, hs, fade) -> {
+            double[] r = random(hs);
             double base = cam.y + py;
             double wy = wrap(r[2] * 20.0 + t * 0.35, base, 20.0);
             float al = (float)(fade * Math.min(1.0, Math.sin(Math.PI * (wy - base) / 20.0) * 2.0));
