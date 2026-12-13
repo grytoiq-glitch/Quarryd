@@ -8,6 +8,7 @@ import net.minecraft.text.Style;
 import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.gui.DrawContext;
 
 @Environment(EnvType.CLIENT)
@@ -205,27 +206,100 @@ public class Ui {
       glass(c, x, y, w, h, r, 0);
    }
 
+   private static final Identifier GLASS = Identifier.of("quarry_client", "textures/gui/glass.png");
+   private static final int GW = 1024;
+   private static final int GH = 620;
+   public static final int GLASS_FILL = 0x966A7C9E;
+
    /**
-    * Стеклянная панель: мягкая тень, полупрозрачное холодное тело, верхний блик,
-    * тонкая светлая рамка и яркая верхняя кромка. tint = 0 или ARGB-подсветка (alpha = сила).
+    * Трещины стекла внутри скруглённой плашки. Кусок картинки зависит от места на экране:
+    * плашка в левом верхнем углу берёт угол картинки, остальные другие участки.
     */
+   public static void shards(DrawContext c, int x, int y, int w, int h, int r, int alpha) {
+      int col = fade(alpha << 24 | 0xFFFFFF);
+      if (col >>> 24 < 5 || w <= 2 || h <= 2) {
+         return;
+      }
+
+      r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+      int k = (int)Math.max(1L, Math.round(MinecraftClient.getInstance().getWindow().getScaleFactor()));
+      // пикселей картинки на один пиксель интерфейса
+      float zoom = Math.min(3.0F, Math.min((float)GW / w, (float)GH / h));
+      int u = Math.floorMod((x - 6) * 5, Math.max(1, GW - (int)(w * zoom)));
+      int v = Math.floorMod((y - 6) * 7, Math.max(1, GH - (int)(h * zoom)));
+      int pw = w * k;
+      int ph = h * k;
+      int pr = r * k;
+      float unit = k / zoom;
+      int tw = Math.round(GW * unit);
+      int th = Math.round(GH * unit);
+      float pu = u * unit;
+      float pv = v * unit;
+      c.getMatrices().push();
+      c.getMatrices().translate((float)x, (float)y, 0.0F);
+      c.getMatrices().scale(1.0F / k, 1.0F / k, 1.0F);
+      if (ph > 2 * pr) {
+         c.drawTexture(RenderLayer::getGuiTextured, GLASS, 0, pr, pu, pv + pr, pw, ph - 2 * pr, tw, th, col);
+      }
+
+      for (int i = 0; i < pr; i++) {
+         double dy = pr - (i + 0.5);
+         int inset = (int)Math.ceil(pr - Math.sqrt(Math.max(0.0, (double)pr * pr - dy * dy)));
+         int lw = pw - 2 * inset;
+         if (lw > 0) {
+            c.drawTexture(RenderLayer::getGuiTextured, GLASS, inset, i, pu + inset, pv + i, lw, 1, tw, th, col);
+            c.drawTexture(RenderLayer::getGuiTextured, GLASS, inset, ph - 1 - i, pu + inset, pv + ph - 1 - i, lw, 1, tw, th, col);
+         }
+      }
+
+      c.getMatrices().pop();
+   }
+
+   /** Капли дождя на стекле: неподвижные и по одной медленно стекающей. */
+   public static void rain(DrawContext c, int x, int y, int w, int h) {
+      if (w < 40 || h < 16) {
+         return;
+      }
+
+      int n = Math.min(9, 2 + w * h / 1400);
+      int seed = x * 31 + y * 17;
+
+      for (int i = 0; i < n; i++) {
+         int dx = x + 6 + Math.floorMod(seed + i * 7919, Math.max(1, w - 12));
+         int dy = y + 3 + Math.floorMod(seed * 3 + i * 4241, Math.max(1, h - 8));
+         int size = 1 + Math.floorMod(seed + i * 13, 2);
+         rrect(c, dx, dy, size + 1, size + 2, size, 0x38E8F4FF);
+         fill(c, dx, dy + size, dx + 1, dy + size + 1, 0x60FFFFFF);
+      }
+
+      long period = 3200L + Math.floorMod(seed, 2600);
+      long now = System.currentTimeMillis() + Math.floorMod(seed * 11, 5000);
+      float t = (float)(now % period) / period;
+      int lane = x + 6 + Math.floorMod(seed + (int)(now / period) * 977, Math.max(1, w - 12));
+      int top = y + 2;
+      int fall = (int)((h - 8) * t * t);
+      int alpha = (int)(90.0F * (1.0F - t));
+      gradV(c, lane, top, lane + 1, top + fall, 0x00FFFFFF, alpha << 24 | 0xDDEEFF);
+      rrect(c, lane - 1, top + fall, 3, 4, 1, (alpha + 30) << 24 | 0xDDEEFF);
+   }
+
+   public static void glass(DrawContext c, int x, int y, int w, int h, int r) {
+      glass(c, x, y, w, h, r, 0);
+   }
+
+   /** Матовое стекло с трещинами и каплями, без бликов. tint = 0 или ARGB-подсветка (alpha = сила). */
    public static void glass(DrawContext c, int x, int y, int w, int h, int r, int tint) {
       if (w > 2 && h > 2) {
          r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
-         rrectLow(c, x - 1, y + 3, w + 2, h + 1, r + 1, 0x28000000);
-         rrect(c, x, y, w, h, r, 0x8C101822);
+         rrectLow(c, x - 1, y + 2, w + 2, h + 1, r + 1, 0x26000000);
+         rrect(c, x, y, w, h, r, GLASS_FILL);
          if (tint >>> 24 != 0) {
             rrect(c, x, y, w, h, r, tint);
          }
 
-         if (h >= 12 && w > 2 * r + 4) {
-            gradV(c, x + r, y + 1, x + w - r, y + Math.max(4, h / 2), 0x30FFFFFF, 0x00FFFFFF);
-         }
-
-         ring(c, x, y, w, h, r, 0x55FFFFFF);
-         if (w > 2 * r + 2) {
-            fill(c, x + r, y, x + w - r, y + 1, 0x80FFFFFF);
-         }
+         shards(c, x, y, w, h, r, 0x70);
+         rain(c, x, y, w, h);
+         ring(c, x, y, w, h, r, 0x2CFFFFFF);
       }
    }
 

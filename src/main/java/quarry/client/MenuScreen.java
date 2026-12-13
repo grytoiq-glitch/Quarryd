@@ -95,8 +95,9 @@ public class MenuScreen extends Screen {
    private static void frost(DrawContext ctx, int x, int y, int w, int h, int r) {
       Ui.rrectLow(ctx, x - 2, y + 4, w + 4, h + 1, r + 2, 0x30000000);
       Ui.rrect(ctx, x, y, w, h, r, PANEL_TINT);
-      Ui.gradV(ctx, x + r, y + 1, x + w - r, y + Math.min(h / 2, 60), 0x26FFFFFF, 0x00FFFFFF);
-      Ui.ring(ctx, x, y, w, h, r, 0x66FFFFFF);
+      Ui.shards(ctx, x, y, w, h, r, 0x50);
+      Ui.rain(ctx, x, y, w, h);
+      Ui.ring(ctx, x, y, w, h, r, 0x30FFFFFF);
    }
 
    private void renderMenu(DrawContext ctx, int mouseX, int mouseY, float delta, float prog) {
@@ -297,7 +298,8 @@ public class MenuScreen extends Screen {
       a += ((on ? 1.0F : 0.0F) - a) * Math.min(1.0F, delta * 0.5F);
       this.anim.put(f[1], a);
       Ui.rrect(ctx, bx, by, CARD_W, 36, 10, hov ? 0xA0556283 : 0x80465370);
-      Ui.ring(ctx, bx, by, CARD_W, 36, 10, Ui.lerp(0x28FFFFFF, acc, a * 0.6F));
+      Ui.shards(ctx, bx, by, CARD_W, 36, 10, 0x48);
+      Ui.ring(ctx, bx, by, CARD_W, 36, 10, Ui.lerp(0x20FFFFFF, acc, a * 0.6F));
       int textW = CARD_W - 46;
       Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, f[2], textW), bx + 9, by + 8, -1, false);
       ctx.getMatrices().push();

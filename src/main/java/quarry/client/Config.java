@@ -730,7 +730,7 @@ public class Config {
    public static final Map<String, Float> HUD_SCALE = new HashMap<>();
    private static int theme = 0;
    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("quarry_client.json");
-   public static final String VERSION = "1.1";
+   public static final String VERSION = "1.2";
 
    private static String[] fxColors() {
       return new String[]{"Theme", "Rainbow", "White", "Red", "Gold", "Cyan"};
