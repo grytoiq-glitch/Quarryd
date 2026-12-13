@@ -55,6 +55,7 @@ public class QuarryClient implements ClientModInitializer {
       ClientLifecycleEvents.CLIENT_STOPPING.register(NoRender::restore);
       Hitbox.init();
       Aurora.init();
+      Extras.init();
       Friends.init();
       Commands.init();
       Fx.init();
@@ -95,6 +96,7 @@ public class QuarryClient implements ClientModInitializer {
       Fx.killTick(mc);
       Waypoints.tick(mc);
       Fx.tick(mc);
+      Extras.tick(mc);
       Nametags.tick(mc);
       Presence.tick(mc);
       NoRender.tick(mc);

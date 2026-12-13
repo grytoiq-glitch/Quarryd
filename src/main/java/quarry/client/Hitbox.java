@@ -317,6 +317,9 @@ public class Hitbox {
          case 3:
             halo(x, y, z, w, h, ts, espColor(choice, 0.0), fade, sc);
             break;
+         case 8:
+            blades(x, y, z, w, h, ts, choice, fade, sc);
+            break;
          case 7:
             ghostV2(x, y, z, w, h, ts, choice, fade, sc);
             break;
@@ -411,6 +414,56 @@ public class Hitbox {
             }
          }
       }
+   }
+
+   /** Blades: изогнутые светящиеся "кометы"-серпы, крутящиеся вокруг цели. */
+   private static void blades(double x, double y, double z, double w, double h, double ts, int choice, float fade, double sc) {
+      double radius = (w * 0.5 + 0.38) * sc;
+
+      for (int i = 0; i < 4; i++) {
+         int col = espColor(choice, (double)i / 4.0);
+         double head = ts * 3.4 + (double)i * Math.PI / 2.0;
+         double baseY = y + h * (0.28 + 0.17 * (double)i) + h * 0.12 * Math.sin(ts * 2.1 + (double)i * 1.9);
+         double tilt = (i % 2 == 0 ? 1.0 : -1.0) * h * 0.2;
+         blade(x, baseY, z, radius, head, tilt, 0.2 * sc, col, 0.22F * fade);
+         blade(x, baseY, z, radius, head, tilt, 0.1 * sc, col, 0.85F * fade);
+         blade(x, baseY, z, radius, head, tilt, 0.035 * sc, Ui.lerp(col, -1, 0.75F), 0.95F * fade);
+         disc(x + Math.cos(head - 0.3) * radius, baseY + tilt * 0.2, z + Math.sin(head - 0.3) * radius, 0.2 * sc, col, 0.5F * fade);
+      }
+   }
+
+   private static void blade(double x, double y, double z, double radius, double head, double tilt, double half, int rgb, float alpha) {
+      if (alpha < 0.004F) {
+         return;
+      }
+
+      ITEMS.add(new Hitbox.Item(x * x + y * y + z * z, (vc, m) -> {
+         int n = 18;
+
+         for (int k = 0; k < n; k++) {
+            double f0 = (double)k / n;
+            double f1 = (double)(k + 1) / n;
+            double a0 = head - f0 * 1.5;
+            double a1 = head - f1 * 1.5;
+            double w0 = half * Math.sin(Math.PI * Math.pow(f0, 0.6));
+            double w1 = half * Math.sin(Math.PI * Math.pow(f1, 0.6));
+            double x0 = x + Math.cos(a0) * radius;
+            double z0 = z + Math.sin(a0) * radius;
+            double x1 = x + Math.cos(a1) * radius;
+            double z1 = z + Math.sin(a1) * radius;
+            double y0 = y + tilt * (f0 - 0.5);
+            double y1 = y + tilt * (f1 - 0.5);
+            int al0 = Math.round(255.0F * alpha * (float)(1.0 - f0 * 0.8));
+            int al1 = Math.round(255.0F * alpha * (float)(1.0 - f1 * 0.8));
+            quad(vc, m, rgb, x0, y0, z0, al0, x0, y0 + w0, z0, 0, x1, y1 + w1, z1, 0, x1, y1, z1, al1);
+            quad(vc, m, rgb, x0, y0, z0, al0, x0, y0 - w0, z0, 0, x1, y1 - w1, z1, 0, x1, y1, z1, al1);
+            // горизонтальная плоскость, чтобы серп был виден и сверху
+            double o0 = (radius + w0) / radius;
+            double o1 = (radius + w1) / radius;
+            quad(vc, m, rgb, x0, y0, z0, al0, x + (x0 - x) * o0, y0, z + (z0 - z) * o0, 0,
+                  x + (x1 - x) * o1, y1, z + (z1 - z) * o1, 0, x1, y1, z1, al1);
+         }
+      }));
    }
 
    private static void diamond(double x, double y, double z, double h, double ts, int col, float fade, double sc) {

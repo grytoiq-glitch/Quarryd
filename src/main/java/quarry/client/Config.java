@@ -26,6 +26,21 @@ public class Config {
       -11930, -12599446, -5705544, -30133, -25994, -11826177, -33839, -13244720, -11826177, -12599446, -3557633, -19641
    };
    public static final String[][] FEATURES = new String[][]{
+      {"New", "skyfx", "Sky Shaders", "Небо: галактика с туманностями, закатный градиент или звездопад"},
+      {"New", "meteors", "Meteor Shower", "Метеоры с огненными хвостами по всему небу"},
+      {"New", "wings", "Wings", "Светящиеся машущие крылья за спиной (видно в F5)"},
+      {"New", "magiccircle", "Magic Circle", "Вращающаяся магическая печать под ногами"},
+      {"New", "dragon", "Dragon Aura", "Два световых дракона кружат вокруг вас по спирали"},
+      {"New", "fireflies", "Fireflies", "Светлячки, мерцающие вокруг вас"},
+      {"New", "footsteps", "Footsteps", "Светящиеся следы, которые плавно гаснут"},
+      {"New", "phantom", "Phantom Dash", "Световые силуэты позади при беге и прыжках (видно в F5)"},
+      {"New", "bladetrail", "Blade Trail", "Энергетический шлейф за оружием при ударе"},
+      {"New", "projtrails", "Projectile Trails", "Цветные следы за стрелами, жемчугом и другими снарядами"},
+      {"New", "blackhole", "Black Hole", "Чёрная дыра на месте добитой цели: затягивает искры и взрывается"},
+      {"New", "thunder", "Thunder Strike", "Неоновая молния и трещины на земле при добивании (видно только вам)"},
+      {"New", "customfog", "Custom Fog", "Свой цвет и плотность тумана"},
+      {"New", "swinganim", "Swing Animations", "Новые анимации удара в виде от первого лица"},
+      {"New", "itemphysics", "Item Physics", "Выброшенные предметы лежат на земле, а не крутятся в воздухе"},
       {
             "Interface",
             "hud_watermark",
@@ -445,6 +460,20 @@ public class Config {
       }
    };
    public static final Map<String, List<Config.Setting>> SETTINGS = Map.ofEntries(
+      Map.entry("skyfx", List.of(new Config.Setting("style", "Style", new String[]{"Galaxy", "Sunset", "Starfall"}, 0, 0, 0), new Config.Setting("intensity", "Intensity", null, 10, 100, 80), new Config.Setting("night", "Night Only", onOff(), 0, 0, 0))),
+      Map.entry("meteors", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 4), new Config.Setting("count", "Amount", null, 1, 16, 6))),
+      Map.entry("wings", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("size", "Size", null, 60, 160, 100))),
+      Map.entry("magiccircle", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("size", "Size", null, 8, 30, 15))),
+      Map.entry("dragon", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("fireflies", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 4), new Config.Setting("count", "Amount", null, 10, 120, 45))),
+      Map.entry("footsteps", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("phantom", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("bladetrail", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("weapons", "Weapons Only", onOff(), 0, 0, 1))),
+      Map.entry("projtrails", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("blackhole", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0))),
+      Map.entry("thunder", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 5))),
+      Map.entry("customfog", List.of(new Config.Setting("color", "Color", new String[]{"Theme", "Purple", "Pink", "Blue", "Red", "Green", "White", "Black"}, 0, 0, 0), new Config.Setting("density", "Density", null, 0, 100, 50))),
+      Map.entry("swinganim", List.of(new Config.Setting("style", "Style", new String[]{"Slash", "Spin", "Stab", "Chop", "Smooth"}, 0, 0, 0))),
       Map.entry(
          "christmas",
          List.of(
@@ -605,7 +634,7 @@ public class Config {
       Map.entry(
          "target_esp",
          List.of(
-            new Config.Setting("style", "Style", new String[]{"Ghosts", "Diamond", "Diamonds", "Halo", "Orbs", "Dashed Box", "Solid Box", "Ghost V2"}, 0, 0, 0),
+            new Config.Setting("style", "Style", new String[]{"Ghosts", "Diamond", "Diamonds", "Halo", "Orbs", "Dashed Box", "Solid Box", "Ghost V2", "Blades"}, 0, 0, 8),
             new Config.Setting("color", "Color", espColors(), 0, 0, 0),
             new Config.Setting("dust", "Floating Dots", onOff(), 0, 0, 1),
             new Config.Setting("size", "Size", null, 5, 20, 10),
@@ -701,7 +730,11 @@ public class Config {
    public static final Map<String, Float> HUD_SCALE = new HashMap<>();
    private static int theme = 0;
    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("quarry_client.json");
-   public static final String VERSION = "0.9";
+   public static final String VERSION = "1.1";
+
+   private static String[] fxColors() {
+      return new String[]{"Theme", "Rainbow", "White", "Red", "Gold", "Cyan"};
+   }
 
    private static String[] onOff() {
       return new String[]{"Off", "On"};

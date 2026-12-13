@@ -164,6 +164,7 @@ public class Fx {
    private static void kill(MinecraftClient mc) {
       kills++;
       streak++;
+      Extras.onKill(kx, ky + kh * 0.5, kz);
       if (Config.get("killfx")) {
          KILLS.add(new double[]{kx, ky + kh * 0.5, kz, (double)System.currentTimeMillis(), (double)Config.setting("killfx", "style")});
          if (KILLS.size() > 4) {
