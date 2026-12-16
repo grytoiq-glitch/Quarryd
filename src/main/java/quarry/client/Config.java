@@ -42,7 +42,14 @@ public class Config {
       {"New", "cinebars", "Cinematic Bars", "Чёрные полосы, как в кино"},
       {"New", "hitmarker", "Hit Marker", "Крестик у прицела при попадании"},
       {"Interface", "glassgui", "Glass GUI", "Треснутое стекло в меню и HUD, цвет не зависит от темы"},
-      {"New", "skyfx", "Sky Shaders", "Небо: галактика с туманностями, закатный градиент или звездопад"},
+      {"New", "skyfx", "Sky Shaders", "Своё небо с картинкой: пасмурно, закат, облака или северное сияние. Меняется только когда вы выберете другой стиль"},
+      {"New", "rainbow", "Rainbow", "Большая радуга на небе в ясную погоду днём"},
+      {"New", "thunder", "Thunder Sky", "Далёкие молнии с вспышкой на экране"},
+      {"New", "lootbeams", "Loot Beams", "Световые столбы над выпавшими предметами, цвет по редкости"},
+      {"New", "shield", "Energy Shield", "Энергетический купол вокруг вас (вид от третьего лица)"},
+      {"New", "glitter", "Glitter Dust", "Мерцающая пыль в воздухе вокруг вас"},
+      {"New", "dmgflash", "Damage Flash", "Цветная вспышка по краям экрана, когда вы получаете урон"},
+      {"New", "radar", "Radar", "Круглый радар: игроки, враги и звери вокруг вас"},
       {"New", "meteors", "Meteor Shower", "Метеоры с огненными хвостами по всему небу"},
       {"New", "wings", "Wings", "Светящиеся машущие крылья за спиной (видно в F5)"},
       {"New", "magiccircle", "Magic Circle", "Вращающаяся магическая печать под ногами (видно в F5)"},
@@ -487,7 +494,30 @@ public class Config {
       Map.entry("hitmarker", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 2))),
       Map.entry("vignette", List.of(new Config.Setting("power", "Power", null, 10, 100, 45))),
       Map.entry("cinebars", List.of(new Config.Setting("size", "Size", null, 4, 20, 10))),
-      Map.entry("skyfx", List.of(new Config.Setting("style", "Style", new String[]{"Galaxy", "Sunset", "Starfall"}, 0, 0, 0), new Config.Setting("intensity", "Intensity", null, 10, 100, 80), new Config.Setting("night", "Night Only", onOff(), 0, 0, 0))),
+      Map.entry("skyfx", List.of(
+         new Config.Setting("style", "Style", new String[]{"Overcast", "Sunset", "Clouds", "Aurora"}, 0, 0, 1),
+         new Config.Setting("intensity", "Brightness", null, 10, 100, 100),
+         new Config.Setting("night", "Night Only", onOff(), 0, 0, 0),
+         new Config.Setting("drift", "Cloud Drift", onOff(), 0, 0, 0))),
+      Map.entry("rainbow", List.of(new Config.Setting("power", "Intensity", null, 10, 100, 70))),
+      Map.entry("thunder", List.of(
+         new Config.Setting("color", "Color", fxColors(), 0, 0, 2),
+         new Config.Setting("freq", "Frequency", null, 1, 10, 5),
+         new Config.Setting("flash", "Screen Flash", null, 0, 50, 25),
+         new Config.Setting("rain", "Only In Rain", onOff(), 0, 0, 0))),
+      Map.entry("lootbeams", List.of(new Config.Setting("min", "Rarity", new String[]{"All", "Uncommon+", "Rare+"}, 0, 0, 0))),
+      Map.entry("shield", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 5))),
+      Map.entry("glitter", List.of(
+         new Config.Setting("color", "Color", fxColors(), 0, 0, 2),
+         new Config.Setting("density", "Density", null, 1, 4, 2))),
+      Map.entry("dmgflash", List.of(
+         new Config.Setting("color", "Color", fxColors(), 0, 0, 3),
+         new Config.Setting("power", "Power", null, 10, 100, 60))),
+      Map.entry("radar", List.of(
+         new Config.Setting("corner", "Corner", new String[]{"Top Left", "Top Right", "Bottom Left", "Bottom Right"}, 0, 0, 3),
+         new Config.Setting("size", "Size", null, 64, 140, 90),
+         new Config.Setting("range", "Range", null, 8, 64, 32),
+         new Config.Setting("show", "Show", new String[]{"Players", "Players + Hostile", "All"}, 0, 0, 1))),
       Map.entry("meteors", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 4), new Config.Setting("count", "Amount", null, 1, 16, 6))),
       Map.entry("wings", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("size", "Size", null, 60, 160, 100))),
       Map.entry("magiccircle", List.of(new Config.Setting("color", "Color", fxColors(), 0, 0, 0), new Config.Setting("size", "Size", null, 8, 30, 15))),
@@ -644,7 +674,7 @@ public class Config {
       Map.entry("customtime", List.of(new Config.Setting("hour", "Hour", null, 0, 23, 12))),
       Map.entry("customweather", List.of(new Config.Setting("type", "Weather", new String[]{"Clear", "Rain", "Thunder"}, 0, 0, 0))),
       Map.entry("hud_target", List.of(new Config.Setting("mode", "Position", new String[]{"Fixed", "Follow"}, 0, 0, 0))),
-      Map.entry("zoom", List.of(new Config.Setting("fov", "Zoom FOV", null, 30, 60, 30))),
+      Map.entry("zoom", List.of(new Config.Setting("fov", "Zoom FOV", null, 10, 60, 30))),
       Map.entry("ring", List.of(new Config.Setting("radius", "Ring Radius", null, 4, 16, 8))),
       Map.entry("edge_glow", List.of(new Config.Setting("power", "Intensity", null, 10, 100, 50))),
       Map.entry(
@@ -719,6 +749,7 @@ public class Config {
       )
    );
    private static final Set<String> DEFAULT_ON = Set.of(
+      "zoom",
       "hud_fps",
       "hud_coords",
       "hud_armor",

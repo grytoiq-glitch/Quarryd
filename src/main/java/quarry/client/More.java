@@ -378,6 +378,7 @@ public final class More {
    static void hud(DrawContext ctx, MinecraftClient mc, int sw, int sh) {
       long now = System.currentTimeMillis();
       ClientPlayerEntity p = mc.player;
+      Flair.hud(ctx, mc, sw, sh);
       if (Config.get("vignette")) {
          int max = Config.setting("vignette", "power");
          float pulse = 0.85F + 0.15F * (float)Math.sin(now / 900.0);

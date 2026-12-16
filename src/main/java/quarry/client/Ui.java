@@ -279,7 +279,6 @@ public class Ui {
       if (w > 2 && h > 2) {
          r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
          boolean crack = Config.get("glassgui");
-         rrect(c, x - 1, y + 2, w + 2, h + 1, r + 1, 0x28000000);
          rrect(c, x, y, w, h, r, crack ? 0x9A4A5466 : 0x8C101822);
          if (tint >>> 24 != 0) {
             rrect(c, x, y, w, h, r, tint);

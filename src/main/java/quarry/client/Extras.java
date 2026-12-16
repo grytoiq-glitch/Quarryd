@@ -134,10 +134,13 @@ public class Extras {
       double pz = MathHelper.lerp((double)pt, p.prevZ, p.getZ()) - cam.z;
 
       ps.push();
+      // картинка неба рисуется первой (обычное смешивание), остальное свечение поверх
+      Sky.dome(mc, consumers, ps.peek().getPositionMatrix(), ctx.camera().getYaw(), ctx.camera().getPitch(), pt, t);
       Gfx.begin(consumers.getBuffer(RenderLayer.getLightning()), ps.peek().getPositionMatrix(),
             ctx.camera().getYaw(), ctx.camera().getPitch());
 
       Sky.render(mc, pt, t);
+      Flair.world(cam, mc, pt, t, px, py, pz, p.getHeight(), third);
       if (Config.get("footsteps")) {
          footsteps(cam, now);
       }

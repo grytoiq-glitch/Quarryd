@@ -33,8 +33,24 @@ public class QuarryClient implements ClientModInitializer {
    private static boolean prevAttack = false;
    private static boolean fbOn = false;
 
-   public static float zoomProgress() {
-      return zoomK;
+   private static float zoomPrev = 0.0F;
+   /** Ставится в true из ZoomMixin: значит, FOV подменяется там и запасной способ не нужен. */
+   public static boolean zoomMixinHit = false;
+   private static int worldTicks = 0;
+   private static int fovBackup = -1;
+
+   /** Прогресс зума 0..1, плавный между тиками. */
+   public static float zoomProgress(float pt) {
+      float k = zoomPrev + (zoomK - zoomPrev) * pt;
+      k = Math.max(0.0F, Math.min(1.0F, k));
+      return k * k * (3.0F - 2.0F * k);
+   }
+
+   private static void restoreFov(MinecraftClient mc) {
+      if (fovBackup > 0) {
+         mc.options.getFov().setValue(fovBackup);
+         fovBackup = -1;
+      }
    }
 
    public static float zoomFov() {
@@ -51,6 +67,7 @@ public class QuarryClient implements ClientModInitializer {
       zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.zoom", Type.KEYSYM, 67, "category.quarry"));
       ClientTickEvents.END_CLIENT_TICK.register(QuarryClient::tick);
       ClientLifecycleEvents.CLIENT_STOPPING.register(Optimizer::restore);
+      ClientLifecycleEvents.CLIENT_STOPPING.register(QuarryClient::restoreFov);
       HudRenderCallback.EVENT.register(Hud::render);
       ClientLifecycleEvents.CLIENT_STOPPING.register(NoRender::restore);
       Hitbox.init();
@@ -113,9 +130,28 @@ public class QuarryClient implements ClientModInitializer {
       }
 
       boolean wantZoom = Config.get("zoom") && mc.currentScreen == null && zoomKey.isPressed();
+      zoomPrev = zoomK;
       zoomK += ((wantZoom ? 1.0F : 0.0F) - zoomK) * 0.35F;
       if (zoomK < 0.002F) {
          zoomK = 0.0F;
+      }
+
+      worldTicks = mc.world != null ? worldTicks + 1 : 0;
+      if (zoomK > 0.01F && worldTicks > 60 && !zoomMixinHit) {
+         // запасной способ: миксин не подцепился, меняем настройку FOV напрямую (минимум у игры 30)
+         int cur = mc.options.getFov().getValue();
+         if (fovBackup < 0) {
+            fovBackup = cur;
+         }
+
+         float e = zoomK * zoomK * (3.0F - 2.0F * zoomK);
+         int goal = Math.max(30, Math.min(fovBackup, Math.round(zoomFov())));
+         int target = Math.round(fovBackup + (goal - fovBackup) * e);
+         if (target != cur) {
+            mc.options.getFov().setValue(target);
+         }
+      } else if (fovBackup > 0 && zoomK <= 0.01F) {
+         restoreFov(mc);
       }
 
       ClientPlayerEntity p = mc.player;
