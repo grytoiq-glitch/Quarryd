@@ -9,7 +9,6 @@ import net.minecraft.text.Style;
 import net.minecraft.util.Identifier;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.gui.DrawContext;
 
 @Environment(EnvType.CLIENT)

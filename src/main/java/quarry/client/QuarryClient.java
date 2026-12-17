@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AfterInit;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AfterRender;
@@ -25,6 +26,7 @@ import net.minecraft.client.util.InputUtil.Type;
 
 @Environment(EnvType.CLIENT)
 public class QuarryClient implements ClientModInitializer {
+   public static float worldFov = 70.0F;
    private static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(net.minecraft.util.Identifier.of("quarry_client", "main"));
    private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
    private static KeyBinding menuKey;
@@ -77,7 +79,11 @@ public class QuarryClient implements ClientModInitializer {
       Commands.init();
       Fx.init();
       Nametags.init();
-      // TODO 1.21.11: вернуть шапки (HatLayer)
+      LivingEntityFeatureRendererRegistrationCallback.EVENT.register((LivingEntityFeatureRendererRegistrationCallback)(type, renderer, helper, ctx) -> {
+         if (renderer instanceof PlayerEntityRenderer pr) {
+            helper.register(new HatLayer(pr));
+         }
+      });
       ScreenEvents.AFTER_INIT.register((AfterInit)(client, screen, w, h) -> {
          if (screen instanceof HandledScreen) {
             ScreenEvents.afterRender(screen).register((AfterRender)(s, ctx, mx, my, delta) -> {

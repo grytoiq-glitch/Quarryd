@@ -1,6 +1,5 @@
 package quarry.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -77,7 +77,14 @@ public class Nametags {
    }
 
    public static void init() {
-      // TODO 1.21.11: вернуть проекцию неймтегов
+      WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
+         net.minecraft.client.render.Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
+         MV.identity().rotate(camera.getRotation().conjugate(new org.joml.Quaternionf()));
+         PRJ.set(MinecraftClient.getInstance().gameRenderer.getBasicProjectionMatrix(QuarryClient.worldFov));
+         cam = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+         partial = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false);
+         ok = true;
+      });
    }
 
    public static float[] project(double x, double y, double z, int guiW, int guiH) {

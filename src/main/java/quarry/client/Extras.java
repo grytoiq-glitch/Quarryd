@@ -8,9 +8,10 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -39,7 +40,7 @@ public class Extras {
    private static int seed = 1;
 
    public static void init() {
-      // TODO 1.21.11: вернуть рендер в мире
+      WorldRenderEvents.AFTER_ENTITIES.register(Extras::render);
    }
 
    public static void onKill(double x, double y, double z) {
@@ -113,6 +114,95 @@ public class Extras {
       }
    }
 
+   private static void render(WorldRenderContext ctx) {
+      MinecraftClient mc = MinecraftClient.getInstance();
+      VertexConsumerProvider consumers = ctx.consumers();
+      MatrixStack ps = ctx.matrices();
+      if (mc.world == null || mc.player == null || consumers == null || ps == null) {
+         return;
+      }
+
+      Vec3d cam = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+      float pt = mc.getRenderTickCounter().getTickDelta(false);
+      long now = System.currentTimeMillis();
+      double t = (now % 1000000L) / 1000.0;
+      ClientPlayerEntity p = mc.player;
+      boolean third = !mc.options.getPerspective().isFirstPerson();
+      double px = MathHelper.lerp((double)pt, p.lastX, p.getX()) - cam.x;
+      double py = MathHelper.lerp((double)pt, p.lastY, p.getY()) - cam.y;
+      double pz = MathHelper.lerp((double)pt, p.lastZ, p.getZ()) - cam.z;
+
+      ps.push();
+      // картинка неба рисуется первой (обычное смешивание), остальное свечение поверх
+      Sky.dome(mc, consumers, ps.peek().getPositionMatrix(), net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getYaw(), net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPitch(), pt, t);
+      Gfx.begin(consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning()), ps.peek().getPositionMatrix(),
+            net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getYaw(), net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPitch());
+
+      Sky.render(mc, pt, t);
+      Flair.world(cam, mc, pt, t, px, py, pz, p.getHeight(), third);
+      if (Config.get("footsteps")) {
+         footsteps(cam, now);
+      }
+
+      if (third && Config.get("magiccircle")) {
+         magicCircle(px, py + 0.03, pz, t);
+      }
+
+      if (third && Config.get("wings")) {
+         wings(px, py, pz, Math.toRadians(MathHelper.lerpAngleDegrees(pt, p.prevBodyYaw, p.bodyYaw)), p.getHeight(), t);
+      }
+
+      if (third && Config.get("phantom")) {
+         phantoms(cam, now);
+      }
+
+      if (third && Config.get("dragon")) {
+         dragons(px, py, pz, t, third);
+      }
+
+      if (Config.get("fireflies")) {
+         fireflies(cam, px, py, pz, t);
+      }
+
+      if (Config.get("projtrails")) {
+         shots(cam, now);
+      }
+
+      if (Config.get("bladetrail")) {
+         bladeTrail(mc, pt, px, py, pz, third);
+      }
+
+      More.world(cam, pt, t, px, py, pz, p.getHeight(), third);
+      if (Config.get("sakura") || third && Config.get("halo")) {
+         Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads()));
+         More.solid(cam, t, px, py, pz, p.getHeight(), third);
+         Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning()));
+      }
+
+      if (!HOLES.isEmpty() || !BOLTS.isEmpty()) {
+         boolean black = Config.setting("killfx", "color") == 6;
+         // ядро дыры и чёрный цвет: на аддитивном слое чёрный невидим, поэтому обычное смешивание
+         Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads()));
+         Gfx.dark = true;
+         for (double[] h : HOLES) {
+            double age = (now - h[3]) / 1800.0;
+            if (age < 0.7) {
+               holeCore(h[0] - cam.x, h[1] - cam.y + 0.3, h[2] - cam.z, 0.43 * Math.min(1.0, age / 0.15));
+            }
+         }
+
+         if (!black) {
+            Gfx.dark = false;
+            Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning()));
+         }
+
+         blackHoles(cam, now);
+         bolts(cam, now);
+         Gfx.dark = false;
+      }
+
+      ps.pop();
+   }
 
    private static void footsteps(Vec3d cam, long now) {
       for (double[] s : STEPS) {
