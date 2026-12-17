@@ -140,43 +140,7 @@ final class Sky {
 
    /** Рисует купол с картинкой. Вызывается до остальных эффектов, поверх ванильного неба. */
    static void dome(MinecraftClient mc, VertexConsumerProvider consumers, Matrix4f matrix, double yaw, double pitch, float pt, double t) {
-      if (!Config.get("skyfx") || mc.world == null || !mc.world.getDimension().hasSkyLight()) {
-         return;
-      }
-
-      tables();
-      int style = Math.max(0, Math.min(STYLES.length - 1, Config.setting("skyfx", "style")));
-      long now = System.currentTimeMillis();
-      if (style != shownStyle) {
-         fromStyle = shownStyle;
-         shownStyle = style;
-         changedAt = now;
-      }
-
-      request(style);
-      if (GRIDS[style] == null) {
-         return;
-      }
-
-      double night = Math.max(0.0, Math.min(1.0, (-Math.cos(mc.world.getSkyAngle(pt) * Math.PI * 2.0) - 0.02) * 3.5));
-      float rain = mc.world.getRainGradient(pt);
-      float alpha = Config.setting("skyfx", "night") == 1 ? (float)night : 1.0F;
-      float bright = Config.setting("skyfx", "intensity") / 100.0F * (1.0F - rain * 0.45F);
-      if (alpha < 0.01F) {
-         return;
-      }
-
-      double view = mc.options.getClampedViewDistance() * 16;
-      double radius = Math.max(64.0, view * 0.95);
-      float fade = Math.min(1.0F, (now - changedAt) / 600.0F);
-      double drift = Config.setting("skyfx", "drift") == 1 ? t * 0.5 : 0.0;
-
-      Gfx.begin(consumers.getBuffer(RenderLayer.getDebugQuads()), matrix, yaw, pitch);
-      if (fade < 1.0F && fromStyle >= 0 && fromStyle != style && GRIDS[fromStyle] != null) {
-         draw(GRIDS[fromStyle], radius, bright, alpha, drift, mc);
-      }
-
-      draw(GRIDS[style], radius * (fade < 1.0F ? 0.995 : 1.0), bright, alpha * fade, drift, mc);
+      // TODO 1.21.11
    }
 
    private static void draw(int[][] grid, double radius, float bright, float alpha, double drift, MinecraftClient mc) {

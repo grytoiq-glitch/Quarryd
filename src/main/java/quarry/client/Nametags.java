@@ -10,8 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AfterEntities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
@@ -79,13 +77,7 @@ public class Nametags {
    }
 
    public static void init() {
-      WorldRenderEvents.AFTER_ENTITIES.register((AfterEntities)ctx -> {
-         MV.set(RenderSystem.getModelViewMatrix());
-         PRJ.set(RenderSystem.getProjectionMatrix());
-         cam = ctx.camera().getPos();
-         partial = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false);
-         ok = true;
-      });
+      // TODO 1.21.11: вернуть проекцию неймтегов
    }
 
    public static float[] project(double x, double y, double z, int guiW, int guiH) {

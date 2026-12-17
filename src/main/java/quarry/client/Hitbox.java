@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -42,7 +40,7 @@ public class Hitbox {
    private static long since = 0L;
 
    public static void init() {
-      WorldRenderEvents.AFTER_ENTITIES.register(Hitbox::render);
+      // TODO 1.21.11: вернуть рендер в мире
    }
 
    private static int colorOf(int choice) {
@@ -119,81 +117,6 @@ public class Hitbox {
       return 0xFF000000 | (int)(r * 255.0F) << 16 | (int)(g * 255.0F) << 8 | (int)(b * 255.0F);
    }
 
-   private static void render(WorldRenderContext ctx) {
-      boolean boxes = Config.get("hitbox");
-      boolean esp = Config.get("target_esp");
-      if (boxes || esp) {
-         MinecraftClient mc = MinecraftClient.getInstance();
-         if (mc.world != null && mc.player != null) {
-            VertexConsumerProvider consumers = ctx.consumers();
-            MatrixStack ps = ctx.matrixStack();
-            if (consumers != null && ps != null) {
-               Vec3d cam = ctx.camera().getPos();
-               float pt = mc.getRenderTickCounter().getTickDelta(false);
-               LivingEntity target = null;
-               float fade = 0.0F;
-               if (esp) {
-                  LivingEntity c = Combat.target;
-                  long now = System.currentTimeMillis();
-                  if (c != null && c.isAlive() && c != mc.player) {
-                     if (c.getId() != lastId) {
-                        lastId = c.getId();
-                        since = now;
-                     }
-
-                     long gone = now - Combat.seenMs();
-                     float fadeOut = gone < 900L ? 1.0F : Math.max(0.0F, 1.0F - (float)(gone - 900L) / 600.0F);
-                     float fadeIn = Math.min(1.0F, (float)(now - since) / 250.0F);
-                     fade = fadeOut * fadeIn;
-                     target = c;
-                  } else {
-                     lastId = -1;
-                  }
-               }
-
-               if (target != null) {
-                  espHp = Math.max(0.0F, Math.min(1.0F, target.getHealth() / Math.max(1.0F, target.getMaxHealth())));
-               }
-
-               int style = Config.setting("target_esp", "style");
-               boolean boxStyle = style == 5 || style == 6;
-               if (boxes || target != null && boxStyle) {
-                  VertexConsumer vc = consumers.getBuffer(RenderLayer.getLines());
-                  ps.push();
-                  ps.translate(-cam.x, -cam.y, -cam.z);
-                  if (boxes) {
-                     int which = Config.setting("hitbox", "target");
-                     double range = (double)Config.setting("hitbox", "range");
-                     float alpha = (float)Config.setting("hitbox", "alpha") / 100.0F;
-                     int col = colorOf(Config.setting("hitbox", "color"));
-                     float r = (float)(col >> 16 & 0xFF) / 255.0F;
-                     float g = (float)(col >> 8 & 0xFF) / 255.0F;
-                     float b = (float)(col & 0xFF) / 255.0F;
-
-                     for (Entity e : mc.world.getEntities()) {
-                        if ((e != mc.player || !mc.options.getPerspective().isFirstPerson()) && !(e.squaredDistanceTo(mc.player) > range * range)) {
-                           boolean isPlayer = e instanceof PlayerEntity;
-                           if ((which != 0 || isPlayer) && (which != 1 || e instanceof LivingEntity && !isPlayer)) {
-                              VertexRendering.drawBox(ps, vc, movedBox(e, pt), r, g, b, alpha);
-                           }
-                        }
-                     }
-                  }
-
-                  if (target != null && boxStyle && fade > 0.01F) {
-                     boxEsp(ps, vc, target, pt, style == 5, fade);
-                  }
-
-                  ps.pop();
-               }
-
-               if (target != null && !boxStyle && fade > 0.01F) {
-                  glowEsp(ctx, ps, consumers, cam, target, pt, style, fade);
-               }
-            }
-         }
-      }
-   }
 
    private static void boxEsp(MatrixStack ps, VertexConsumer vc, LivingEntity t, float pt, boolean dashed, float fade) {
       int col = espColor(Config.setting("target_esp", "color"), 0.0);
@@ -281,68 +204,6 @@ public class Hitbox {
       }
    }
 
-   private static void glowEsp(WorldRenderContext ctx, MatrixStack ps, VertexConsumerProvider consumers, Vec3d cam, LivingEntity t, float pt, int style, float fade) {
-      int choice = Config.setting("target_esp", "color");
-      double speed = (double)Config.setting("target_esp", "speed") / 8.0;
-      double sc = (double)Config.setting("target_esp", "size") / 10.0;
-      boolean dust = Config.setting("target_esp", "dust") == 1;
-      double yaw = Math.toRadians((double)ctx.camera().getYaw());
-      double pitch = Math.toRadians((double)ctx.camera().getPitch());
-      double lx = -Math.sin(yaw) * Math.cos(pitch);
-      double ly = -Math.sin(pitch);
-      double lz = Math.cos(yaw) * Math.cos(pitch);
-      RX = -Math.cos(yaw);
-      RY = 0.0;
-      RZ = -Math.sin(yaw);
-      UX = RY * lz - RZ * ly;
-      UY = RZ * lx - RX * lz;
-      UZ = RX * ly - RY * lx;
-      double x = MathHelper.lerp((double)pt, t.prevX, t.getX()) - cam.x;
-      double y = MathHelper.lerp((double)pt, t.prevY, t.getY()) - cam.y;
-      double z = MathHelper.lerp((double)pt, t.prevZ, t.getZ()) - cam.z;
-      double w = (double)t.getWidth();
-      double h = (double)t.getHeight();
-      double ts = (double)(System.currentTimeMillis() % 1000000L) / 1000.0 * speed;
-      ITEMS.clear();
-      switch (style) {
-         case 0:
-            ghosts(x, y, z, w, h, ts, choice, fade, sc);
-            break;
-         case 1:
-            diamond(x, y, z, h, ts, espColor(choice, 0.0), fade, sc);
-            break;
-         case 2:
-            diamonds(x, y, z, w, h, ts, choice, fade, sc);
-            break;
-         case 3:
-            halo(x, y, z, w, h, ts, espColor(choice, 0.0), fade, sc);
-            break;
-         case 8:
-            blades(x, y, z, w, h, ts, choice, fade, sc);
-            break;
-         case 7:
-            ghostV2(x, y, z, w, h, ts, choice, fade, sc);
-            break;
-         default:
-            orbs(x, y, z, w, h, ts, choice, fade, sc);
-      }
-
-      if (dust) {
-         dust(x, y, z, w, h, ts, espColor(choice, 0.5), fade, sc);
-      }
-
-      ITEMS.sort((a, b) -> Double.compare(b.dist(), a.dist()));
-      ps.push();
-      Matrix4f m = ps.peek().getPositionMatrix();
-      VertexConsumer gv = consumers.getBuffer(RenderLayer.getLightning());
-
-      for (Hitbox.Item it : ITEMS) {
-         it.e().run(gv, m);
-      }
-
-      ps.pop();
-      ITEMS.clear();
-   }
 
    private static void ghosts(double x, double y, double z, double w, double h, double ts, int choice, float fade, double sc) {
       int n = 26;

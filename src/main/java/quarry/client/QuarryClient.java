@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AfterInit;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AfterRender;
@@ -78,11 +77,7 @@ public class QuarryClient implements ClientModInitializer {
       Commands.init();
       Fx.init();
       Nametags.init();
-      LivingEntityFeatureRendererRegistrationCallback.EVENT.register((LivingEntityFeatureRendererRegistrationCallback)(type, renderer, helper, ctx) -> {
-         if (renderer instanceof PlayerEntityRenderer pr) {
-            helper.register(new HatLayer(pr));
-         }
-      });
+      // TODO 1.21.11: вернуть шапки (HatLayer)
       ScreenEvents.AFTER_INIT.register((AfterInit)(client, screen, w, h) -> {
          if (screen instanceof HandledScreen) {
             ScreenEvents.afterRender(screen).register((AfterRender)(s, ctx, mx, my, delta) -> {
