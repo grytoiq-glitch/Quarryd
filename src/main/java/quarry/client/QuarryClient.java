@@ -26,6 +26,7 @@ import net.minecraft.client.util.InputUtil.Type;
 
 @Environment(EnvType.CLIENT)
 public class QuarryClient implements ClientModInitializer {
+   private static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(net.minecraft.util.Identifier.of("quarry_client", "main"));
    private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
    private static KeyBinding menuKey;
    private static KeyBinding zoomKey;
@@ -63,8 +64,8 @@ public class QuarryClient implements ClientModInitializer {
 
    public void onInitializeClient() {
       Config.load();
-      menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.menu", Type.KEYSYM, 344, "category.quarry"));
-      zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.zoom", Type.KEYSYM, 67, "category.quarry"));
+      menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.menu", Type.KEYSYM, 344, CATEGORY));
+      zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.zoom", Type.KEYSYM, 67, CATEGORY));
       ClientTickEvents.END_CLIENT_TICK.register(QuarryClient::tick);
       ClientLifecycleEvents.CLIENT_STOPPING.register(Optimizer::restore);
       ClientLifecycleEvents.CLIENT_STOPPING.register(QuarryClient::restoreFov);

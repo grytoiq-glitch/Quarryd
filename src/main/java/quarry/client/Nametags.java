@@ -245,9 +245,9 @@ public class Nametags {
 
       float fade = p.isSneaky() ? 0.6F : 1.0F;
       Ui.GA = fade;
-      ctx.getMatrices().push();
-      ctx.getMatrices().translate((float)t.sx(), (float)t.sy(), 0.0F);
-      ctx.getMatrices().scale(size, size, 1.0F);
+      ctx.getMatrices().pushMatrix();
+      ctx.getMatrices().translate((float)t.sx(), (float)t.sy());
+      ctx.getMatrices().scale(size, size);
       int x = -w / 2;
       int y = -h - (items ? 15 : 3);
       Ui.glass(ctx, x, y, w, h, 8);
@@ -271,16 +271,16 @@ public class Nametags {
 
          for (int i = 0; i < ni; i++) {
             if (!stacks[i].isEmpty()) {
-               ctx.getMatrices().push();
-               ctx.getMatrices().translate((float)(rx + 4 + i * 12), (float)(ry + 2), 0.0F);
-               ctx.getMatrices().scale(0.56F, 0.56F, 1.0F);
+               ctx.getMatrices().pushMatrix();
+               ctx.getMatrices().translate((float)(rx + 4 + i * 12), (float)(ry + 2));
+               ctx.getMatrices().scale(0.56F, 0.56F);
                ctx.drawItem(stacks[i], 0, 0);
-               ctx.getMatrices().pop();
+               ctx.getMatrices().popMatrix();
             }
          }
       }
 
-      ctx.getMatrices().pop();
+      ctx.getMatrices().popMatrix();
       Ui.GA = 1.0F;
    }
 

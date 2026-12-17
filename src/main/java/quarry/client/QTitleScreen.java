@@ -1,5 +1,6 @@
 package quarry.client;
 
+import net.minecraft.client.gui.Click;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -77,12 +78,12 @@ public class QTitleScreen extends Screen {
       float zoom = 1.05F + 0.02F * (float)Math.sin((double)t * 0.25);
       float ox = this.px.to(((float)mx - (float)this.width / 2.0F) * -0.012F, 4.0F);
       float oy = this.py.to(((float)my - (float)this.height / 2.0F) * -0.012F, 4.0F);
-      g.getMatrices().push();
-      g.getMatrices().translate((float)this.width / 2.0F + ox, (float)this.height / 2.0F + oy, 0.0F);
-      g.getMatrices().scale(zoom, zoom, 1.0F);
-      g.getMatrices().translate((float)(-this.width) / 2.0F, (float)(-this.height) / 2.0F, 0.0F);
+      g.getMatrices().pushMatrix();
+      g.getMatrices().translate((float)this.width / 2.0F + ox, (float)this.height / 2.0F + oy);
+      g.getMatrices().scale(zoom, zoom);
+      g.getMatrices().translate((float)(-this.width) / 2.0F, (float)(-this.height) / 2.0F);
       Wallpaper.draw(g, this.width, this.height);
-      g.getMatrices().pop();
+      g.getMatrices().popMatrix();
       g.fillGradient(0, 0, this.width, this.height / 3, -1879048192, 0);
       g.fillGradient(0, this.height * 2 / 3, this.width, this.height, 0, -1610612736);
       int veil = (int)((1.0F - ease(t / 0.7F)) * 255.0F);
@@ -173,7 +174,10 @@ public class QTitleScreen extends Screen {
       Ui.GA = 1.0F;
    }
 
-   public boolean mouseClicked(double mx, double my, int button) {
+   public boolean mouseClicked(Click click, boolean doubled) {
+      double mx = click.x();
+      double my = click.y();
+      int button = click.button();
       MinecraftClient mc = MinecraftClient.getInstance();
       if (Config.get("alts")
          && mx >= (double)(this.width - 100)
@@ -208,7 +212,7 @@ public class QTitleScreen extends Screen {
             }
          }
 
-         return super.mouseClicked(mx, my, button);
+         return super.mouseClicked(click, doubled);
       }
    }
 }

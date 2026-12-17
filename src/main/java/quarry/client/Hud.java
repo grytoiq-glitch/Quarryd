@@ -87,14 +87,14 @@ public class Hud {
    }
 
    private static void begin(int x, int y, float sc) {
-      G.getMatrices().push();
-      G.getMatrices().translate((float)x, (float)y, 0.0F);
-      G.getMatrices().scale(sc, sc, 1.0F);
-      G.getMatrices().translate((float)(-x), (float)(-y), 0.0F);
+      G.getMatrices().pushMatrix();
+      G.getMatrices().translate((float)x, (float)y);
+      G.getMatrices().scale(sc, sc);
+      G.getMatrices().translate((float)(-x), (float)(-y));
    }
 
    private static void end() {
-      G.getMatrices().pop();
+      G.getMatrices().popMatrix();
    }
 
    private static final java.util.Map<String, Integer> WIDTHS = new java.util.HashMap<>();
@@ -559,7 +559,7 @@ public class Hud {
             LivingEntity te = Combat.target;
             if (te instanceof AbstractClientPlayerEntity pl && tgtName.equals(pl.getName().getString())) {
                if (pt > 0.5F) {
-                  PlayerSkinDrawer.draw(ctx, pl.getSkinTextures(), tx + 7, ty + 7, 28);
+                  PlayerSkinDrawer.draw(ctx, pl.getSkin(), tx + 7, ty + 7, 28);
                }
             } else {
                Ui.rrect(ctx, tx + 7, ty + 7, 28, 28, 8, 0x70202A40);

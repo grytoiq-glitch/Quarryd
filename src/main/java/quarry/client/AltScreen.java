@@ -1,5 +1,8 @@
 package quarry.client;
 
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.gui.Click;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -106,7 +109,10 @@ public class AltScreen extends Screen {
       }
    }
 
-   public boolean mouseClicked(double mx, double my, int button) {
+   public boolean mouseClicked(Click click, boolean doubled) {
+      double mx = click.x();
+      double my = click.y();
+      int button = click.button();
       for (int i = 0; i < this.rects.size(); i++) {
          int[] r = this.rects.get(i);
          if (mx >= (double)r[0] && mx < (double)(r[0] + r[2]) && my >= (double)r[1] && my < (double)(r[1] + r[3])) {
@@ -115,13 +121,15 @@ public class AltScreen extends Screen {
          }
       }
 
-      return super.mouseClicked(mx, my, button);
+      return super.mouseClicked(click, doubled);
    }
 
    private static final String RU = "йцукенгшщзфывапролджячсмитьЙЦУКЕНГШЩЗФЫВАПРОЛДЖЯЧСМИТЬ";
    private static final String EN = "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM";
 
-   public boolean charTyped(char c, int mods) {
+   public boolean charTyped(CharInput input) {
+      char c = (char)input.codepoint();
+      int mods = input.modifiers();
       int k = RU.indexOf(c);
       if (k >= 0) {
          c = EN.charAt(k);
@@ -134,7 +142,10 @@ public class AltScreen extends Screen {
       }
    }
 
-   public boolean keyPressed(int key, int scan, int mods) {
+   public boolean keyPressed(KeyInput input) {
+      int key = input.key();
+      int scan = input.scancode();
+      int mods = input.modifiers();
       if (key == 256) {
          MinecraftClient.getInstance().setScreen(this.parent);
          return true;
@@ -156,7 +167,7 @@ public class AltScreen extends Screen {
          this.input = this.input.substring(0, this.input.length() - 1);
          return true;
       } else {
-         return super.keyPressed(key, scan, mods);
+         return super.keyPressed(input);
       }
    }
 }
