@@ -177,9 +177,9 @@ public final class More {
 
       LivingEntity target = Combat.target;
       if (Config.get("targetbeam") && target != null && target.isAlive()) {
-         double x = MathHelper.lerp((double)pt, target.prevX, target.getX()) - cam.x;
-         double y = MathHelper.lerp((double)pt, target.prevY, target.getY()) - cam.y;
-         double z = MathHelper.lerp((double)pt, target.prevZ, target.getZ()) - cam.z;
+         double x = MathHelper.lerp((double)pt, target.lastX, target.getX()) - cam.x;
+         double y = MathHelper.lerp((double)pt, target.lastY, target.getY()) - cam.y;
+         double z = MathHelper.lerp((double)pt, target.lastZ, target.getZ()) - cam.z;
          int col = Gfx.color("targetbeam", 0.0);
          float al = 0.6F + 0.2F * (float)Math.sin(t * 6.0);
          Gfx.line(x, y + target.getHeight() + 0.3, z, x, y + 14.0, z, 0.3, 0.05, col, al, 0.0F);

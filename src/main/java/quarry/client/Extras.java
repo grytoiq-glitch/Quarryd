@@ -80,7 +80,7 @@ public class Extras {
       }
 
       STEPS.removeIf(s -> now - s[3] > 3000.0);
-      double moved = (p.getX() - p.prevX) * (p.getX() - p.prevX) + (p.getZ() - p.prevZ) * (p.getZ() - p.prevZ);
+      double moved = (p.getX() - p.lastX) * (p.getX() - p.lastX) + (p.getZ() - p.lastZ) * (p.getZ() - p.lastZ);
       if (Config.get("phantom") && ticks % 3 == 0 && (moved > 0.03 || !p.isOnGround())) {
          PHANTOMS.add(new double[]{p.getX(), p.getY(), p.getZ(), Math.toRadians(p.bodyYaw), now});
       }
@@ -89,9 +89,9 @@ public class Extras {
       if (Config.get("projtrails")) {
          for (Entity e : mc.world.getEntities()) {
             if (e instanceof ProjectileEntity) {
-               double ex = e.getX() - e.prevX;
-               double ey = e.getY() - e.prevY;
-               double ez = e.getZ() - e.prevZ;
+               double ex = e.getX() - e.lastX;
+               double ey = e.getY() - e.lastY;
+               double ez = e.getZ() - e.lastZ;
                if (ex * ex + ey * ey + ez * ez > 0.01) {
                   ArrayDeque<double[]> q = SHOTS.computeIfAbsent(e.getId(), k -> new ArrayDeque<>());
                   q.addLast(new double[]{e.getX(), e.getY() + e.getHeight() / 2.0, e.getZ(), now});

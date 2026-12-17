@@ -201,7 +201,7 @@ final class Sky {
          return;
       }
 
-      double night = Math.max(0.0, Math.min(1.0, (-Math.cos(mc.world.getSkyAngle(pt) * Math.PI * 2.0) - 0.02) * 3.5));
+      double night = Math.max(0.0, Math.min(1.0, (-Math.cos(((mc.world.getTimeOfDay() + pt) / 24000.0 - 0.25) * Math.PI * 2.0) - 0.02) * 3.5));
       double clear = 1.0 - mc.world.getRainGradient(pt) * 0.85;
       double view = mc.options.getClampedViewDistance() * 16;
       double r = Math.max(40.0, Math.min(110.0, view * 0.55));

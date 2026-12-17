@@ -61,7 +61,7 @@ public class Ui {
    }
 
    public static Text comp(String s, boolean bold) {
-      return Text.literal(s).fillStyle(Style.EMPTY.withFont(bold ? FONT_BOLD : FONT));
+      return Text.literal(s).fillStyle(Style.EMPTY.withFont(new net.minecraft.text.StyleSpriteSource.Font(bold ? FONT_BOLD : FONT)));
    }
 
    public static void draw(DrawContext c, TextRenderer f, String s, int x, int y, int col, boolean shadow) {

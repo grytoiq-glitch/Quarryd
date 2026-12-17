@@ -15,7 +15,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexRendering;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -118,91 +117,15 @@ public class Hitbox {
    }
 
 
-   private static void boxEsp(MatrixStack ps, VertexConsumer vc, LivingEntity t, float pt, boolean dashed, float fade) {
-      int col = espColor(Config.setting("target_esp", "color"), 0.0);
-      float r = (float)(col >> 16 & 0xFF) / 255.0F;
-      float g = (float)(col >> 8 & 0xFF) / 255.0F;
-      float b = (float)(col & 0xFF) / 255.0F;
-      Box box = movedBox(t, pt).expand(0.05);
-      double dash = (double)Config.setting("target_esp", "dash") / 100.0;
-      double phase = (double)(System.currentTimeMillis() % 100000L) / 1000.0 * (double)Config.setting("target_esp", "speed") * 0.05;
-      if (dashed) {
-         dashedBox(ps, vc, box.expand(0.06), r, g, b, 0.3F * fade, dash * 1.6, dash * 0.8, phase);
-         dashedBox(ps, vc, box, r, g, b, fade, dash, dash * 0.7, phase);
-         dashedBox(ps, vc, box.expand(0.012), r, g, b, fade, dash, dash * 0.7, phase);
-      } else {
-         VertexRendering.drawBox(ps, vc, box.expand(0.06), r, g, b, 0.3F * fade);
-         VertexRendering.drawBox(ps, vc, box, r, g, b, fade);
-         VertexRendering.drawBox(ps, vc, box.expand(0.012), r, g, b, fade);
-      }
-   }
 
    private static Box movedBox(Entity e, float pt) {
-      double dx = MathHelper.lerp((double)pt, e.prevX, e.getX()) - e.getX();
-      double dy = MathHelper.lerp((double)pt, e.prevY, e.getY()) - e.getY();
-      double dz = MathHelper.lerp((double)pt, e.prevZ, e.getZ()) - e.getZ();
+      double dx = MathHelper.lerp((double)pt, e.lastX, e.getX()) - e.getX();
+      double dy = MathHelper.lerp((double)pt, e.lastY, e.getY()) - e.getY();
+      double dz = MathHelper.lerp((double)pt, e.lastZ, e.getZ()) - e.getZ();
       return e.getBoundingBox().offset(dx, dy, dz);
    }
 
-   private static void dashedBox(MatrixStack ps, VertexConsumer vc, Box b, float r, float g, float bl, float a, double dash, double gap, double phase) {
-      double[] xs = new double[]{b.minX, b.maxX};
-      double[] ys = new double[]{b.minY, b.maxY};
-      double[] zs = new double[]{b.minZ, b.maxZ};
 
-      for (double y : ys) {
-         for (double z : zs) {
-            dashLine(ps, vc, b.minX, y, z, b.maxX, y, z, r, g, bl, a, dash, gap, phase);
-         }
-      }
-
-      for (double x : xs) {
-         for (double z : zs) {
-            dashLine(ps, vc, x, b.minY, z, x, b.maxY, z, r, g, bl, a, dash, gap, phase);
-         }
-      }
-
-      for (double x : xs) {
-         for (double y : ys) {
-            dashLine(ps, vc, x, y, b.minZ, x, y, b.maxZ, r, g, bl, a, dash, gap, phase);
-         }
-      }
-   }
-
-   private static void dashLine(
-      MatrixStack ps,
-      VertexConsumer vc,
-      double x1,
-      double y1,
-      double z1,
-      double x2,
-      double y2,
-      double z2,
-      float r,
-      float g,
-      float b,
-      float a,
-      double dash,
-      double gap,
-      double phase
-   ) {
-      double len = Math.max(Math.abs(x2 - x1), Math.max(Math.abs(y2 - y1), Math.abs(z2 - z1)));
-      if (!(len <= 0.0)) {
-         double period = Math.max(0.02, dash + gap);
-
-         for (double s = -period + phase % period; s < len; s += period) {
-            double a0 = Math.max(0.0, s);
-            double a1 = Math.min(len, s + dash);
-            if (!(a1 <= a0)) {
-               double f0 = a0 / len;
-               double f1 = a1 / len;
-               Box seg = new Box(
-                  x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0, z1 + (z2 - z1) * f0, x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1, z1 + (z2 - z1) * f1
-               );
-               VertexRendering.drawBox(ps, vc, seg, r, g, b, a);
-            }
-         }
-      }
-   }
 
 
    private static void ghosts(double x, double y, double z, double w, double h, double ts, int choice, float fade, double sc) {

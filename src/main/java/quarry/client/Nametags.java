@@ -101,9 +101,9 @@ public class Nametags {
 
    public static double[] pos(LivingEntity e) {
       return new double[]{
-         MathHelper.lerp((double)partial, e.prevX, e.getX()),
-         MathHelper.lerp((double)partial, e.prevY, e.getY()),
-         MathHelper.lerp((double)partial, e.prevZ, e.getZ())
+         MathHelper.lerp((double)partial, e.lastX, e.getX()),
+         MathHelper.lerp((double)partial, e.lastY, e.getY()),
+         MathHelper.lerp((double)partial, e.lastZ, e.getZ())
       };
    }
 

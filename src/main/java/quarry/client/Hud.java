@@ -410,7 +410,7 @@ public class Hud {
                   + "  "
                   + (int)Math.floor(mc.player.getZ())
                   + "  "
-                  + mc.player.getHorizontalFacing().getName()
+                  + mc.player.getHorizontalFacing().asString()
          );
          on = Config.get("hud_speed");
          String spv = "";

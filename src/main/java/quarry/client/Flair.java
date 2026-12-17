@@ -58,9 +58,9 @@ final class Flair {
             continue;
          }
 
-         double x = MathHelper.lerp((double)pt, e.prevX, e.getX()) - cam.x;
-         double y = MathHelper.lerp((double)pt, e.prevY, e.getY()) - cam.y;
-         double z = MathHelper.lerp((double)pt, e.prevZ, e.getZ()) - cam.z;
+         double x = MathHelper.lerp((double)pt, e.lastX, e.getX()) - cam.x;
+         double y = MathHelper.lerp((double)pt, e.lastY, e.getY()) - cam.y;
+         double z = MathHelper.lerp((double)pt, e.lastZ, e.getZ()) - cam.z;
          if (x * x + y * y + z * z > 48.0 * 48.0) {
             continue;
          }

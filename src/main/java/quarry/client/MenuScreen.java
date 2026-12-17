@@ -94,7 +94,7 @@ public class MenuScreen extends Screen {
       }
 
       if (!this.closing) {
-         this.applyBlur();
+         this.applyBlur(ctx);
       }
 
       Ui.GA = p;

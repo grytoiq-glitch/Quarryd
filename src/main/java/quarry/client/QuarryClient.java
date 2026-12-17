@@ -194,7 +194,7 @@ public class QuarryClient implements ClientModInitializer {
                double sz = p.getZ() + (mc.world.getRandom().nextDouble() - 0.5) * 36.0;
                double sy = p.getY() - 2.0 + mc.world.getRandom().nextDouble() * 10.0;
                if (mc.world.isSkyVisible(BlockPos.ofFloored(sx, sy, sz))) {
-                  mc.worldRenderer.addParticle(ParticleTypes.SNOWFLAKE, true, sx, sy, sz, 0.0, 0.0, 0.0);
+                  mc.world.addParticleClient(ParticleTypes.SNOWFLAKE, sx, sy, sz, 0.0, 0.0, 0.0);
                }
             }
          }

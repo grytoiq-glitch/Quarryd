@@ -173,7 +173,7 @@ public class Fx {
          }
 
          if (Config.setting("killfx", "sound") == 1) {
-            mc.getSoundManager().play(PositionedSoundInstance.master(net.minecraft.sound.SoundEvent.of(net.minecraft.util.Identifier.of("minecraft", "entity.player.attack.crit")), 1.7F, 0.5F));
+            mc.getSoundManager().play(PositionedSoundInstance.ui(net.minecraft.sound.SoundEvent.of(net.minecraft.util.Identifier.of("minecraft", "entity.player.attack.crit")), 1.7F, 0.5F));
          }
       }
    }
@@ -308,9 +308,9 @@ public class Fx {
       List<double[]> pts = new ArrayList<>(TRAIL);
       pts.add(
          new double[]{
-            MathHelper.lerp((double)pt, mc.player.prevX, mc.player.getX()),
-            MathHelper.lerp((double)pt, mc.player.prevY, mc.player.getY()),
-            MathHelper.lerp((double)pt, mc.player.prevZ, mc.player.getZ())
+            MathHelper.lerp((double)pt, mc.player.lastX, mc.player.getX()),
+            MathHelper.lerp((double)pt, mc.player.lastY, mc.player.getY()),
+            MathHelper.lerp((double)pt, mc.player.lastZ, mc.player.getZ())
          }
       );
       int n = pts.size() - 1;
