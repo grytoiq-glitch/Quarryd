@@ -123,7 +123,7 @@ public class Extras {
       }
 
       Vec3d cam = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-      float pt = mc.getRenderTickCounter().getTickDelta(false);
+      float pt = mc.getRenderTickCounter().getTickProgress(false);
       long now = System.currentTimeMillis();
       double t = (now % 1000000L) / 1000.0;
       ClientPlayerEntity p = mc.player;
@@ -149,7 +149,7 @@ public class Extras {
       }
 
       if (third && Config.get("wings")) {
-         wings(px, py, pz, Math.toRadians(MathHelper.lerpAngleDegrees(pt, p.prevBodyYaw, p.bodyYaw)), p.getHeight(), t);
+         wings(px, py, pz, Math.toRadians(MathHelper.lerpAngleDegrees(pt, p.lastBodyYaw, p.bodyYaw)), p.getHeight(), t);
       }
 
       if (third && Config.get("phantom")) {

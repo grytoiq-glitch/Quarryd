@@ -88,9 +88,9 @@ public class Aurora {
          return;
       }
 
-      float pt = mc.getRenderTickCounter().getTickDelta(false);
+      float pt = mc.getRenderTickCounter().getTickProgress(false);
       // 0 днём, 1 в полночь
-      double night = clamp01((-Math.cos(mc.world.getSkyAngle(pt) * Math.PI * 2.0) - 0.02) * 3.5);
+      double night = clamp01((-Math.cos(((mc.world.getTimeOfDay() + pt) / 24000.0 - 0.25) * Math.PI * 2.0) - 0.02) * 3.5);
       boolean nightOnly = Config.setting("aurora", "night") == 1;
       double base = nightOnly ? night : Math.max(night, 0.4);
       double rain = mc.world.getRainGradient(pt);

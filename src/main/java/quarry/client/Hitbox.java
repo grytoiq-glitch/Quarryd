@@ -127,7 +127,7 @@ public class Hitbox {
             MatrixStack ps = ctx.matrices();
             if (consumers != null && ps != null) {
                Vec3d cam = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-               float pt = mc.getRenderTickCounter().getTickDelta(false);
+               float pt = mc.getRenderTickCounter().getTickProgress(false);
                LivingEntity target = null;
                float fade = 0.0F;
                if (esp) {

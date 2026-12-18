@@ -331,7 +331,7 @@ public class Fx {
             boolean hitsOn = !HITS.isEmpty() && Config.get("hit_fx");
             if (circles || ribbon || sparks || outline || bursts || hitsOn) {
                Vec3d cam = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-               float pt = mc.getRenderTickCounter().getTickDelta(false);
+               float pt = mc.getRenderTickCounter().getTickProgress(false);
                double time = (double)(System.currentTimeMillis() % 1000000L) / 1000.0;
                double yaw = Math.toRadians((double)net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getYaw());
                double pitch = Math.toRadians((double)net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPitch());

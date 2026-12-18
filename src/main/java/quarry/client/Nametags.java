@@ -82,7 +82,7 @@ public class Nametags {
          MV.identity().rotate(camera.getRotation().conjugate(new org.joml.Quaternionf()));
          PRJ.set(MinecraftClient.getInstance().gameRenderer.getBasicProjectionMatrix(QuarryClient.worldFov));
          cam = net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-         partial = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false);
+         partial = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
          ok = true;
       });
    }
