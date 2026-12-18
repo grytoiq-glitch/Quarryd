@@ -19,6 +19,11 @@ final class Lines {
       }
    }
 
+   static void segment(MatrixStack ps, VertexConsumer vc, double x1, double y1, double z1, double x2, double y2, double z2,
+         float r, float g, float b, float a) {
+      line(ps.peek(), vc, x1, y1, z1, x2, y2, z2, r, g, b, a);
+   }
+
    private static void line(MatrixStack.Entry e, VertexConsumer vc, double x1, double y1, double z1,
          double x2, double y2, double z2, float r, float g, float b, float a) {
       float dx = (float)(x2 - x1), dy = (float)(y2 - y1), dz = (float)(z2 - z1);

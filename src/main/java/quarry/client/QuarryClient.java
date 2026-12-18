@@ -81,6 +81,8 @@ public class QuarryClient implements ClientModInitializer {
       HudRenderCallback.EVENT.register(Hud::render);
       ClientLifecycleEvents.CLIENT_STOPPING.register(NoRender::restore);
       Hitbox.init();
+      Borders.init();
+      Vfx.init();
       Aurora.init();
       Extras.init();
       Friends.init();
@@ -124,6 +126,7 @@ public class QuarryClient implements ClientModInitializer {
       Waypoints.tick(mc);
       Fx.tick(mc);
       Extras.tick(mc);
+      Vfx.tick(mc);
       Nametags.tick(mc);
       Presence.tick(mc);
       NoRender.tick(mc);

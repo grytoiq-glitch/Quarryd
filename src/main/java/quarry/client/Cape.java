@@ -15,7 +15,14 @@ import org.joml.Matrix4f;
 /** Физический плащ: цепочка пружин по высоте + волны по ширине, рисуется сеткой с текстурой. */
 @Environment(EnvType.CLIENT)
 final class Cape {
-   static final Identifier TEX = Identifier.of("quarry_client", "textures/cape/quarry.png");
+   static final Identifier[] TEXS = {
+      Identifier.of("quarry_client", "textures/cape/quarry.png"),
+      Identifier.of("quarry_client", "textures/cape/galaxy.png"),
+      Identifier.of("quarry_client", "textures/cape/flame.png"),
+      Identifier.of("quarry_client", "textures/cape/ocean.png"),
+      Identifier.of("quarry_client", "textures/cape/aurora.png"),
+      Identifier.of("quarry_client", "textures/cape/rose.png")
+   };
    private static final int R = 16; // рядов по высоте
    private static final int C = 8; // колонок по ширине
    private static final float W = 10.0F / 16.0F; // ширина, блоки
@@ -72,7 +79,7 @@ final class Cape {
          }
       }
 
-      queue.submitCustom(ps, RenderLayers.entityCutoutNoCull(TEX), (entry, vc) -> {
+      queue.submitCustom(ps, RenderLayers.entityCutoutNoCull(TEXS[Math.max(0, Math.min(TEXS.length - 1, Config.setting("cosmetics", "capestyle")))]), (entry, vc) -> {
          Matrix4f m = entry.getPositionMatrix();
          for (int i = 0; i < R; i++) {
             for (int c = 0; c < C; c++) {

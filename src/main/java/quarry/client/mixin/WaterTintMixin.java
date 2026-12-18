@@ -21,4 +21,20 @@ public abstract class WaterTintMixin {
          cir.setReturnValue(c);
       }
    }
+
+   @Inject(method = {"getGrassColor"}, at = {@At("RETURN")}, cancellable = true, require = 0)
+   private static void quarry$grass(BlockRenderView world, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+      int c = CamFx.tint("grasstint");
+      if (c != 0) {
+         cir.setReturnValue(c);
+      }
+   }
+
+   @Inject(method = {"getFoliageColor"}, at = {@At("RETURN")}, cancellable = true, require = 0)
+   private static void quarry$foliage(BlockRenderView world, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+      int c = CamFx.tint("foliagetint");
+      if (c != 0) {
+         cir.setReturnValue(c);
+      }
+   }
 }
