@@ -135,7 +135,7 @@ public class Extras {
       ps.push();
       // картинка неба рисуется первой (обычное смешивание), остальное свечение поверх
       Sky.dome(mc, consumers, ps.peek().getPositionMatrix(), net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getYaw(), net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPitch(), pt, t);
-      Gfx.begin(consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning()), ps.peek().getPositionMatrix(),
+      Gfx.begin(consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads()), ps.peek().getPositionMatrix(),
             net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getYaw(), net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPitch());
 
       Sky.render(mc, pt, t);
@@ -176,7 +176,7 @@ public class Extras {
       if (Config.get("sakura") || third && Config.get("halo")) {
          Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads()));
          More.solid(cam, t, px, py, pz, p.getHeight(), third);
-         Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning()));
+         Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads()));
       }
 
       if (!HOLES.isEmpty() || !BOLTS.isEmpty()) {
@@ -193,7 +193,7 @@ public class Extras {
 
          if (!black) {
             Gfx.dark = false;
-            Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning()));
+            Gfx.layer(consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads()));
          }
 
          blackHoles(cam, now);

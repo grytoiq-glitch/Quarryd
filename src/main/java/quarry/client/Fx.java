@@ -556,7 +556,7 @@ public class Fx {
                   ITEMS.sort((x, y) -> Double.compare(y.dist(), x.dist()));
                   ps.push();
                   Matrix4f m = ps.peek().getPositionMatrix();
-                  VertexConsumer gv = consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning());
+                  VertexConsumer gv = consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads());
 
                   for (Fx.Item it : ITEMS) {
                      it.e().run(gv, m);

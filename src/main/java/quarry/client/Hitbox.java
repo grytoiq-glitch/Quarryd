@@ -332,7 +332,7 @@ public class Hitbox {
       ITEMS.sort((a, b) -> Double.compare(b.dist(), a.dist()));
       ps.push();
       Matrix4f m = ps.peek().getPositionMatrix();
-      VertexConsumer gv = consumers.getBuffer(net.minecraft.client.render.RenderLayers.lightning());
+      VertexConsumer gv = consumers.getBuffer(net.minecraft.client.render.RenderLayers.debugQuads());
 
       for (Hitbox.Item it : ITEMS) {
          it.e().run(gv, m);
