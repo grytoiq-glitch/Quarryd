@@ -632,6 +632,7 @@ public class Hud {
          alerts(mc, ctx, sh);
          notice(ctx, sh);
          keystrokes(mc, sh);
+         Widgets.render(ctx, mc, sw, sh);
          editOverlay();
          toasts();
       }

@@ -26,6 +26,14 @@ public class Config {
       -11930, -12599446, -5705544, -30133, -25994, -11826177, -33839, -13244720, -11826177, -12599446, -3557633, -19641
    };
    public static final String[][] FEATURES = new String[][]{
+      {"New", "freelook", "Freelook", "Зажмите Alt и осматривайтесь, пока персонаж идёт прямо"},
+      {"New", "cinematic", "Cinematic Camera", "Плавная камера для красивых кадров (клавиша V включает и выключает)"},
+      {"New", "camdist", "Third Person Distance", "Своя дистанция камеры в третьем лице"},
+      {"New", "watertint", "Water Tint", "Свой цвет воды в мире (после смены нажмите F3+A)"},
+      {"Interface", "hud_inventory", "Inventory HUD", "Инвентарь прямо на экране"},
+      {"Interface", "hud_graph", "Performance Graph", "График FPS или пинга"},
+      {"Interface", "hud_minimap", "Minimap Lite", "Простая мини-карта вокруг игрока"},
+      {"Interface", "chatfx", "Chat+", "Время у сообщений, подсветка вашего ника и друзей"},
       {"New", "halo", "Halo", "Светящийся нимб над головой (видно в F5)"},
       {"New", "orbs", "Orbit Orbs", "Сферы со шлейфами летают вокруг вас (видно в F5)"},
       {"New", "saturn", "Saturn Rings", "Наклонные кольца, как у Сатурна (видно в F5)"},
@@ -674,7 +682,21 @@ public class Config {
       Map.entry("customtime", List.of(new Config.Setting("hour", "Hour", null, 0, 23, 12))),
       Map.entry("customweather", List.of(new Config.Setting("type", "Weather", new String[]{"Clear", "Rain", "Thunder"}, 0, 0, 0))),
       Map.entry("hud_target", List.of(new Config.Setting("mode", "Position", new String[]{"Fixed", "Follow"}, 0, 0, 0))),
-      Map.entry("zoom", List.of(new Config.Setting("fov", "Zoom FOV", null, 10, 60, 30))),
+      Map.entry("zoom", List.of(new Config.Setting("fov", "Zoom FOV", null, 10, 60, 30), new Config.Setting("scroll", "Scroll Zoom", onOff(), 0, 0, 1))),
+      Map.entry("freelook", List.of()),
+      Map.entry("cinematic", List.of()),
+      Map.entry("camdist", List.of(new Config.Setting("distance", "Distance", null, 2, 16, 4))),
+      Map.entry("watertint", List.of(new Config.Setting("color", "Color", new String[]{"Default", "Cyan", "Blue", "Purple", "Pink", "Green", "Theme"}, 1, 0, 0))),
+      Map.entry("hud_inventory", List.of(new Config.Setting("pos", "Position", new String[]{"Top Left", "Top Right", "Bottom Left", "Bottom Right"}, 0, 0, 2))),
+      Map.entry("hud_graph", List.of(new Config.Setting("mode", "Graph", new String[]{"FPS", "Ping"}, 0, 0, 0), new Config.Setting("pos", "Position", new String[]{"Top Left", "Top Right", "Bottom Left", "Bottom Right"}, 0, 0, 1))),
+      Map.entry("hud_minimap", List.of(
+         new Config.Setting("size", "Size", new String[]{"Small", "Medium", "Large"}, 0, 0, 1),
+         new Config.Setting("zoom", "Zoom", new String[]{"1x", "2x", "3x"}, 0, 0, 1),
+         new Config.Setting("pos", "Position", new String[]{"Top Left", "Top Right", "Bottom Left", "Bottom Right"}, 0, 0, 1))),
+      Map.entry("chatfx", List.of(
+         new Config.Setting("time", "Timestamps", onOff(), 0, 0, 1),
+         new Config.Setting("mention", "Highlight Mentions", onOff(), 0, 0, 1),
+         new Config.Setting("friends", "Highlight Friends", onOff(), 0, 0, 1))),
       Map.entry("ring", List.of(new Config.Setting("radius", "Ring Radius", null, 4, 16, 8))),
       Map.entry("edge_glow", List.of(new Config.Setting("power", "Intensity", null, 10, 100, 50))),
       Map.entry(

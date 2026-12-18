@@ -31,6 +31,8 @@ public class QuarryClient implements ClientModInitializer {
    private static final ArrayDeque<Long> CLICKS = new ArrayDeque<>();
    private static KeyBinding menuKey;
    private static KeyBinding zoomKey;
+   private static KeyBinding freelookKey;
+   private static KeyBinding cinematicKey;
    private static float zoomK = 0.0F;
    private static boolean prevAttack = false;
    private static boolean fbOn = false;
@@ -56,7 +58,11 @@ public class QuarryClient implements ClientModInitializer {
    }
 
    public static float zoomFov() {
-      return (float)Config.setting("zoom", "fov");
+      return Math.max(5.0F, Math.min(80.0F, (float)Config.setting("zoom", "fov") + CamFx.zoomAdj));
+   }
+
+   public static boolean zoomScrollActive() {
+      return zoomK > 0.3F && Config.get("zoom") && Config.setting("zoom", "scroll") == 1;
    }
 
    public static int cps() {
@@ -67,6 +73,8 @@ public class QuarryClient implements ClientModInitializer {
       Config.load();
       menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.menu", Type.KEYSYM, 344, CATEGORY));
       zoomKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.zoom", Type.KEYSYM, 67, CATEGORY));
+      freelookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.freelook", Type.KEYSYM, 342, CATEGORY));
+      cinematicKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.quarry.cinematic", Type.KEYSYM, 86, CATEGORY));
       ClientTickEvents.END_CLIENT_TICK.register(QuarryClient::tick);
       ClientLifecycleEvents.CLIENT_STOPPING.register(Optimizer::restore);
       ClientLifecycleEvents.CLIENT_STOPPING.register(QuarryClient::restoreFov);
@@ -132,6 +140,12 @@ public class QuarryClient implements ClientModInitializer {
       }
 
       boolean wantZoom = Config.get("zoom") && mc.currentScreen == null && zoomKey.isPressed();
+      boolean cinePressed = false;
+      while (cinematicKey.wasPressed()) {
+         cinePressed = true;
+      }
+
+      CamFx.tick(mc, freelookKey.isPressed(), cinePressed, wantZoom);
       zoomPrev = zoomK;
       zoomK += ((wantZoom ? 1.0F : 0.0F) - zoomK) * 0.35F;
       if (zoomK < 0.002F) {

@@ -79,22 +79,9 @@ public class HatLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEnt
                ps.push();
                ((PlayerEntityModel)this.getContextModel()).body.applyTransform(ps);
                ps.translate(0.0F, 0.01875F, chest ? 0.2525F : 0.20625F);
-               float sway = (float)Math.sin((double)System.currentTimeMillis() / 600.0) * 2.5F;
-               ps.multiply(RotationAxis.POSITIVE_X.rotationDegrees(8.0F + sway));
-               queue.submitCustom(ps, net.minecraft.client.render.RenderLayers.leash(), (entry, vcx) -> {
-               Matrix4f mx = entry.getPositionMatrix();
-               int acc = Config.accent() & 16777215;
-               int acc2 = Config.accent2() & 16777215;
-
-               for (int i = 0; i < 6; i++) {
-                  int c = Ui.lerp(0xFF000000 | acc, 0xFF000000 | acc2, (float)i / 5.0F) & 16777215;
-                  box(mx, vcx, -4.4F, (float)i * 2.3F, 0.0F, 4.4F, (float)i * 2.3F + 2.4F, 0.5F, c, light);
+               if (pl != null) {
+                  Cape.render(ps, queue, pl, light, pl.isInSneakingPose());
                }
-
-               box(mx, vcx, -0.8F, 3.2F, 0.5F, 0.8F, 4.4F, 0.8F, 16119285, light);
-               box(mx, vcx, -1.8F, 4.4F, 0.5F, 1.8F, 5.8F, 0.8F, 16119285, light);
-               box(mx, vcx, -0.8F, 5.8F, 0.5F, 0.8F, 7.0F, 0.8F, 16119285, light);
-               });
                ps.pop();
             }
          }
