@@ -81,24 +81,52 @@ final class Cape {
 
       queue.submitCustom(ps, RenderLayers.entityCutoutNoCull(TEXS[Math.max(0, Math.min(TEXS.length - 1, Config.setting("cosmetics", "capestyle")))]), (entry, vc) -> {
          Matrix4f m = entry.getPositionMatrix();
-         for (int i = 0; i < R; i++) {
-            for (int c = 0; c < C; c++) {
-               float u0 = 1.0F - (float)c / C;
-               float u1 = 1.0F - (float)(c + 1) / C;
-               float v0 = (float)i / R;
-               float v1 = (float)(i + 1) / R;
-               vert(entry, m, vc, v[i][c], u0, v0, light);
-               vert(entry, m, vc, v[i][c + 1], u1, v0, light);
-               vert(entry, m, vc, v[i + 1][c + 1], u1, v1, light);
-               vert(entry, m, vc, v[i + 1][c], u0, v1, light);
+         final float T = 0.028F;
+         for (int layer = 0; layer < 2; layer++) {
+            float dz = layer == 0 ? 0.0F : T;
+            int sh = layer == 0 ? 120 : 255;
+            for (int i = 0; i < R; i++) {
+               for (int c = 0; c < C; c++) {
+                  float u0 = 1.0F - (float)c / C;
+                  float u1 = 1.0F - (float)(c + 1) / C;
+                  float v0 = (float)i / R;
+                  float v1 = (float)(i + 1) / R;
+                  vert(entry, m, vc, v[i][c], dz, u0, v0, light, sh);
+                  vert(entry, m, vc, v[i][c + 1], dz, u1, v0, light, sh);
+                  vert(entry, m, vc, v[i + 1][c + 1], dz, u1, v1, light, sh);
+                  vert(entry, m, vc, v[i + 1][c], dz, u0, v1, light, sh);
+               }
             }
+         }
+
+         // боковые кромки и низ, чтобы плащ имел толщину
+         for (int i = 0; i < R; i++) {
+            float v0 = (float)i / R;
+            float v1 = (float)(i + 1) / R;
+            vert(entry, m, vc, v[i][0], 0.0F, 1.0F, v0, light, 150);
+            vert(entry, m, vc, v[i][0], T, 1.0F, v0, light, 150);
+            vert(entry, m, vc, v[i + 1][0], T, 1.0F, v1, light, 150);
+            vert(entry, m, vc, v[i + 1][0], 0.0F, 1.0F, v1, light, 150);
+            vert(entry, m, vc, v[i][C], 0.0F, 0.0F, v0, light, 150);
+            vert(entry, m, vc, v[i][C], T, 0.0F, v0, light, 150);
+            vert(entry, m, vc, v[i + 1][C], T, 0.0F, v1, light, 150);
+            vert(entry, m, vc, v[i + 1][C], 0.0F, 0.0F, v1, light, 150);
+         }
+
+         for (int c = 0; c < C; c++) {
+            float u0 = 1.0F - (float)c / C;
+            float u1 = 1.0F - (float)(c + 1) / C;
+            vert(entry, m, vc, v[R][c], 0.0F, u0, 1.0F, light, 150);
+            vert(entry, m, vc, v[R][c], T, u0, 1.0F, light, 150);
+            vert(entry, m, vc, v[R][c + 1], T, u1, 1.0F, light, 150);
+            vert(entry, m, vc, v[R][c + 1], 0.0F, u1, 1.0F, light, 150);
          }
       });
    }
 
    private static void vert(MatrixStack.Entry e, Matrix4f m, net.minecraft.client.render.VertexConsumer vc, float[] p,
-         float u, float v, int light) {
-      vc.vertex(m, p[0], p[1], p[2]).color(255, 255, 255, 255).texture(u, v)
+         float dz, float u, float v, int light, int shade) {
+      vc.vertex(m, p[0], p[1], p[2] + dz).color(shade, shade, shade, 255).texture(u, v)
          .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0.0F, 0.0F, 1.0F);
    }
 

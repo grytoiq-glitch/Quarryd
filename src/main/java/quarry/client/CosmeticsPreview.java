@@ -1,0 +1,47 @@
+package quarry.client;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.network.ClientPlayerEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Превью скина игрока для вкладки Cosmetics: вращается по оси, пока зажата ЛКМ. */
+@Environment(EnvType.CLIENT)
+final class CosmeticsPreview {
+   static void draw(DrawContext ctx, int x1, int y1, int x2, int y2, float yawDeg) {
+      ClientPlayerEntity p = MinecraftClient.getInstance().player;
+      if (p == null) {
+         return;
+      }
+
+      float bodyYaw = p.bodyYaw;
+      float headYaw = p.headYaw;
+      float lastBody = p.lastBodyYaw;
+      float lastHead = p.lastHeadYaw;
+      float yaw = p.getYaw();
+      float pitch = p.getPitch();
+      p.bodyYaw = 180.0F;
+      p.lastBodyYaw = 180.0F;
+      p.headYaw = 180.0F;
+      p.lastHeadYaw = 180.0F;
+      p.setYaw(180.0F);
+      p.setPitch(0.0F);
+      float scale = (y2 - y1) / 2.15F;
+      Vector3f translation = new Vector3f(0.0F, p.getHeight() / 2.0F + 0.0625F, 0.0F);
+      Quaternionf rot = new Quaternionf().rotateZ((float)Math.PI).rotateY((float)Math.toRadians(yawDeg));
+      try {
+         InventoryScreen.drawEntity(ctx, x1, y1, x2, y2, scale, translation, rot, null, p);
+      } finally {
+         p.bodyYaw = bodyYaw;
+         p.headYaw = headYaw;
+         p.lastBodyYaw = lastBody;
+         p.lastHeadYaw = lastHead;
+         p.setYaw(yaw);
+         p.setPitch(pitch);
+      }
+   }
+}

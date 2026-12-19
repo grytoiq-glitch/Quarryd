@@ -1,5 +1,7 @@
 package quarry.client;
 
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.gui.Click;
@@ -32,6 +34,14 @@ public class MenuScreen extends Screen {
    private long dropAt = 0L;
    private static int tab = 0;
    private static boolean themes = false;
+   private static boolean cosmeticsTab = false;
+   private static int cosCat = 0;
+   private static float cosYaw = 20.0F;
+   private boolean dragPreview = false;
+   private int pvX;
+   private int pvY;
+   private int pvW;
+   private int pvH;
    private int scroll = 0;
    private int maxScroll = 0;
    private int setScroll = 0;
@@ -144,7 +154,9 @@ public class MenuScreen extends Screen {
       int py = (this.height - H) / 2;
       frost(ctx, px, py, W, H, 24);
       this.sidebar(ctx, px, py, acc);
-      if (themes && this.query.isEmpty()) {
+      if (cosmeticsTab && this.query.isEmpty()) {
+         this.cosmeticsPanel(ctx, px + SIDE_W + 12, py + 14, W - SIDE_W - 24, H - 28, mx, my, acc);
+      } else if (themes && this.query.isEmpty()) {
          this.themeGrid(ctx, px + SIDE_W + 12, py + 14);
       } else {
          this.featureList(ctx, px + SIDE_W + 12, py + 12, H - 24, mx, my, delta, acc);
@@ -187,9 +199,9 @@ public class MenuScreen extends Screen {
       Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, shown, w - 46), x + 30, py + 59, this.query.isEmpty() ? 0x90FFFFFF : -1, false);
       this.hits.add(new MenuScreen.Hit(x + 8, py + 52, w - 16, 22, () -> this.searching = true, null));
       int y = py + 86;
-      int selected = !this.query.isEmpty() ? -1 : (themes ? CATS.length : tab);
+      int selected = !this.query.isEmpty() ? -1 : (cosmeticsTab ? CATS.length + 1 : (themes ? CATS.length : tab));
       if (selected >= 0) {
-         float target = py + 86 + selected * 28 + (selected == CATS.length ? 8 : 0);
+         float target = py + 86 + selected * 28 + (selected >= CATS.length ? 8 : 0);
          if (this.navAnim.v < 0.0F) {
             this.navAnim.snap(target);
          }
@@ -198,11 +210,12 @@ public class MenuScreen extends Screen {
       }
 
       for (int i = 0; i < CATS.length; i++) {
-         this.navItem(ctx, x + 7, y, w - 14, CAT_NAMES[i], CAT_ICONS[i], !themes && this.query.isEmpty() && tab == i, acc);
+         this.navItem(ctx, x + 7, y, w - 14, CAT_NAMES[i], CAT_ICONS[i], !themes && !cosmeticsTab && this.query.isEmpty() && tab == i, acc);
          int idx = i;
          this.hits.add(new MenuScreen.Hit(x + 7, y, w - 14, 24, () -> {
             tab = idx;
             themes = false;
+            cosmeticsTab = false;
             this.query = "";
             this.scroll = 0;
             this.settingsFor = null;
@@ -214,6 +227,15 @@ public class MenuScreen extends Screen {
       this.navItem(ctx, x + 7, y, w - 14, "Themes", "themes", themes && this.query.isEmpty(), acc);
       this.hits.add(new MenuScreen.Hit(x + 7, y, w - 14, 24, () -> {
          themes = true;
+         cosmeticsTab = false;
+         this.query = "";
+         this.settingsFor = null;
+      }, null));
+      y += 28;
+      this.navItem(ctx, x + 7, y, w - 14, "Cosmetics", "themes", cosmeticsTab && this.query.isEmpty(), acc);
+      this.hits.add(new MenuScreen.Hit(x + 7, y, w - 14, 24, () -> {
+         cosmeticsTab = true;
+         themes = false;
          this.query = "";
          this.settingsFor = null;
       }, null));
@@ -223,6 +245,108 @@ public class MenuScreen extends Screen {
    private void navItem(DrawContext ctx, int x, int y, int w, String name, String icon, boolean selected, int acc) {
       Ui.tex(ctx, "cat_" + icon, x + 7.0F, y + 6.0F, 12.0F, 12.0F, 64, -1);
       Ui.draw(ctx, this.textRenderer, name, x + 24, y + 8, -1, false);
+   }
+
+   private static final String[] COS_TABS = {"Capes", "Hats", "Faces", "Wings"};
+   private static final String[] COS_CAPES = {"None", "Quarry", "Galaxy", "Flame", "Ocean", "Aurora", "Rose"};
+   private static final String[] COS_HATS = {"None", "Crown", "Top Hat", "Halo", "Horns", "Cat Ears", "Bunny Ears"};
+   private static final String[] COS_FACES = {"None", "Visor", "Ninja", "Oni"};
+   private static final String[] COS_WINGS = {"None", "Glow Wings"};
+
+   private void cosmeticsPanel(DrawContext ctx, int x, int y, int w, int h, int mx, int my, int acc) {
+      int pw = 132;
+      this.pvX = x;
+      this.pvY = y;
+      this.pvW = pw;
+      this.pvH = h;
+      Ui.rrect(ctx, x, y, pw, h, 16, 0x66202838);
+      Ui.rrect(ctx, x + 14, y + 40, pw - 28, h - 96, (pw - 28) / 2, (acc & 0xFFFFFF) | 0x22000000);
+      Ui.ring(ctx, x, y, pw, h, 16, this.dragPreview ? acc : 0x33FFFFFF);
+      Ui.text(ctx, this.textRenderer, "Cosmetics", x + 12, y + 11, -1, 1.1F, true, true);
+      CosmeticsPreview.draw(ctx, x + 6, y + 30, x + pw - 6, y + h - 26, cosYaw);
+      String hint = "Hold LMB to rotate";
+      Ui.draw(ctx, this.textRenderer, hint, x + pw / 2 - Ui.w(this.textRenderer, hint) / 2, y + h - 17, 0x90FFFFFF, false);
+
+      int rx = x + pw + 10;
+      int rw = w - pw - 10;
+      int pillW = (rw - 3 * 4) / 4;
+      for (int i = 0; i < COS_TABS.length; i++) {
+         int bx = rx + i * (pillW + 4);
+         boolean sel = i == cosCat;
+         Ui.rrect(ctx, bx, y, pillW, 22, 11, sel ? (acc | 0xFF000000) : 0x66283044);
+         Ui.draw(ctx, this.textRenderer, COS_TABS[i], bx + pillW / 2 - Ui.w(this.textRenderer, COS_TABS[i]) / 2, y + 7, -1, false);
+         int idx = i;
+         this.hits.add(new MenuScreen.Hit(bx, y, pillW, 22, () -> cosCat = idx, null));
+      }
+
+      String[] names = cosCat == 0 ? COS_CAPES : cosCat == 1 ? COS_HATS : cosCat == 2 ? COS_FACES : COS_WINGS;
+      int cw = 62;
+      int ch = 78;
+      for (int i = 0; i < names.length; i++) {
+         int bx = rx + i % 3 * (cw + 7);
+         int by = y + 30 + i / 3 * (ch + 6);
+         boolean sel = this.cosSelected(i);
+         boolean hover = mx >= bx && mx < bx + cw && my >= by && my < by + ch;
+         Ui.rrect(ctx, bx, by, cw, ch, 12, sel ? 0x90404C66 : hover ? 0x70404C66 : 0x55303A52);
+         Ui.ring(ctx, bx, by, cw, ch, 12, sel ? acc : 0x22FFFFFF);
+         if (cosCat == 0 && i > 0) {
+            Identifier id = Cape.TEXS[i - 1];
+            ctx.getMatrices().pushMatrix();
+            ctx.getMatrices().translate(bx + cw / 2.0F - 14.0F, by + 7.0F);
+            ctx.getMatrices().scale(28.0F / 512.0F, 45.0F / 820.0F);
+            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0.0F, 0.0F, 512, 820, 512, 820, -1);
+            ctx.getMatrices().popMatrix();
+         } else {
+            String ic = i == 0 ? "-" : names[i].substring(0, 1);
+            Ui.text(ctx, this.textRenderer, ic, bx + cw / 2 - Ui.w(this.textRenderer, ic) , by + 16, i == 0 ? 0x90FFFFFF : acc | 0xFF000000, 2.0F, true, true);
+         }
+
+         Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, names[i], cw - 6), bx + cw / 2 - Ui.w(this.textRenderer, Ui.trim(this.textRenderer, names[i], cw - 6)) / 2, by + ch - 15, -1, false);
+         int idx = i;
+         this.hits.add(new MenuScreen.Hit(bx, by, cw, ch, () -> this.cosPick(idx), null));
+      }
+
+      this.maxScroll = 0;
+   }
+
+   private boolean cosSelected(int i) {
+      switch (cosCat) {
+         case 0:
+            return i == 0 ? Config.setting("cosmetics", "cape") == 0 : Config.setting("cosmetics", "cape") == 1 && Config.setting("cosmetics", "capestyle") == i - 1;
+         case 1:
+            return Config.setting("cosmetics", "hat") == i;
+         case 2:
+            return Config.setting("cosmetics", "mask") == i;
+         default:
+            return Config.get("wings") == (i == 1);
+      }
+   }
+
+   private void cosPick(int i) {
+      if (cosCat != 3 && !Config.get("cosmetics")) {
+         Config.toggle("cosmetics");
+      }
+
+      switch (cosCat) {
+         case 0:
+            if (i == 0) {
+               Config.setSetting("cosmetics", "cape", 0);
+            } else {
+               Config.setSetting("cosmetics", "cape", 1);
+               Config.setSetting("cosmetics", "capestyle", i - 1);
+            }
+            break;
+         case 1:
+            Config.setSetting("cosmetics", "hat", i);
+            break;
+         case 2:
+            Config.setSetting("cosmetics", "mask", i);
+            break;
+         default:
+            if (Config.get("wings") != (i == 1)) {
+               Config.toggle("wings");
+            }
+      }
    }
 
    private void themeGrid(DrawContext ctx, int x, int y) {
@@ -561,6 +685,11 @@ public class MenuScreen extends Screen {
       double mx = this.localX(mouseX);
       double my = this.localY(mouseY);
       this.searching = false;
+      if (cosmeticsTab && this.query.isEmpty() && button == 0 && mx >= this.pvX && mx < this.pvX + this.pvW && my >= this.pvY && my < this.pvY + this.pvH) {
+         this.dragPreview = true;
+         return true;
+      }
+
       Config.Setting drop = this.dropSetting();
       if (drop != null) {
          int k = (int)Math.floor((my - this.dropY - 4) / DROP_ROW);
@@ -616,7 +745,10 @@ public class MenuScreen extends Screen {
       double mx = click.x();
       double my = click.y();
       int button = click.button();
-      if (this.dragRow != null) {
+      if (this.dragPreview) {
+         cosYaw += (float)dx * 0.9F;
+         return true;
+      } else if (this.dragRow != null) {
          this.setSlider(this.dragRow, this.localX(mx));
          return true;
       } else {
@@ -628,7 +760,10 @@ public class MenuScreen extends Screen {
       double mx = click.x();
       double my = click.y();
       int button = click.button();
-      if (this.dragRow != null) {
+      if (this.dragPreview) {
+         this.dragPreview = false;
+         return true;
+      } else if (this.dragRow != null) {
          this.dragRow = null;
          Config.save();
          return true;
