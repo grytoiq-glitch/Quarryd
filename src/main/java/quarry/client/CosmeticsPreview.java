@@ -30,7 +30,7 @@ final class CosmeticsPreview {
       p.lastHeadYaw = 180.0F;
       p.setYaw(180.0F);
       p.setPitch(0.0F);
-      float scale = (y2 - y1) / 2.15F;
+      int scale = Math.round((y2 - y1) / 2.15F);
       Vector3f translation = new Vector3f(0.0F, p.getHeight() / 2.0F + 0.0625F, 0.0F);
       Quaternionf rot = new Quaternionf().rotateZ((float)Math.PI).rotateY((float)Math.toRadians(yawDeg));
       try {
