@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -34,7 +33,9 @@ final class CosmeticsPreview {
       Vector3f translation = new Vector3f(0.0F, p.getHeight() / 2.0F + 0.0625F, 0.0F);
       Quaternionf rot = new Quaternionf().rotateZ((float)Math.PI).rotateY((float)Math.toRadians(yawDeg));
       try {
-         InventoryScreen.drawEntity(ctx, x1, y1, x2, y2, scale, translation, rot, null, p);
+         var renderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(p);
+         var state = renderer.getAndUpdateRenderState(p, 1.0F);
+         ctx.addEntity(state, (float)scale, translation, rot, null, x1, y1, x2, y2);
       } finally {
          p.bodyYaw = bodyYaw;
          p.headYaw = headYaw;
