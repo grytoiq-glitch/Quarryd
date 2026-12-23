@@ -1,7 +1,5 @@
 package quarry.client;
 
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.util.Identifier;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.gui.Click;
@@ -34,15 +32,6 @@ public class MenuScreen extends Screen {
    private long dropAt = 0L;
    private static int tab = 0;
    private static boolean themes = false;
-   private boolean cosmeticsTab = false;
-   private int cosCat = 1;
-   private float cosYaw = 12F;
-   private float cosPitch;
-   private boolean dragPreview = false;
-   private int pvX;
-   private int pvY;
-   private int pvW;
-   private int pvH;
    private int scroll = 0;
    private int maxScroll = 0;
    private int setScroll = 0;
@@ -137,11 +126,6 @@ public class MenuScreen extends Screen {
 
       this.tip = null;
       int acc = Config.uiAccent();
-      if (cosmeticsTab) {
-         this.fit = 1F;
-         this.cosmeticsPanel(ctx, mouseX, mouseY, acc | 0xFF000000);
-         return;
-      }
       Ui.fill(ctx, 0, 0, this.width, this.height, 0x40000000);
       boolean xmas = Config.get("christmas");
       if (xmas && Config.setting("christmas", "menu_snow") == 1) {
@@ -203,9 +187,9 @@ public class MenuScreen extends Screen {
       Ui.draw(ctx, this.textRenderer, Ui.trim(this.textRenderer, shown, w - 46), x + 30, py + 59, this.query.isEmpty() ? 0x90FFFFFF : -1, false);
       this.hits.add(new MenuScreen.Hit(x + 8, py + 52, w - 16, 22, () -> this.searching = true, null));
       int y = py + 86;
-      int selected = !this.query.isEmpty() ? -1 : (cosmeticsTab ? CATS.length + 1 : (themes ? CATS.length : tab));
+      int selected = !this.query.isEmpty() ? -1 : (themes ? CATS.length : tab);
       if (selected >= 0) {
-         float target = py + 86 + selected * 28 + (selected >= CATS.length ? 8 : 0);
+         float target = py + 86 + selected * 28 + (selected == CATS.length ? 8 : 0);
          if (this.navAnim.v < 0.0F) {
             this.navAnim.snap(target);
          }
@@ -214,12 +198,11 @@ public class MenuScreen extends Screen {
       }
 
       for (int i = 0; i < CATS.length; i++) {
-         this.navItem(ctx, x + 7, y, w - 14, CAT_NAMES[i], CAT_ICONS[i], !themes && !cosmeticsTab && this.query.isEmpty() && tab == i, acc);
+         this.navItem(ctx, x + 7, y, w - 14, CAT_NAMES[i], CAT_ICONS[i], !themes && this.query.isEmpty() && tab == i, acc);
          int idx = i;
          this.hits.add(new MenuScreen.Hit(x + 7, y, w - 14, 24, () -> {
             tab = idx;
             themes = false;
-            cosmeticsTab = false;
             this.query = "";
             this.scroll = 0;
             this.settingsFor = null;
@@ -231,16 +214,6 @@ public class MenuScreen extends Screen {
       this.navItem(ctx, x + 7, y, w - 14, "Themes", "themes", themes && this.query.isEmpty(), acc);
       this.hits.add(new MenuScreen.Hit(x + 7, y, w - 14, 24, () -> {
          themes = true;
-         cosmeticsTab = false;
-         this.query = "";
-         this.settingsFor = null;
-      }, null));
-      y += 28;
-      this.navItem(ctx, x + 7, y, w - 14, "Cosmetics", "themes", cosmeticsTab && this.query.isEmpty(), acc);
-      this.hits.add(new MenuScreen.Hit(x + 7, y, w - 14, 24, () -> {
-         cosmeticsTab = true;
-         this.hits.clear();
-         this.searching = false;
          this.query = "";
          this.settingsFor = null;
       }, null));
@@ -250,157 +223,6 @@ public class MenuScreen extends Screen {
    private void navItem(DrawContext ctx, int x, int y, int w, String name, String icon, boolean selected, int acc) {
       Ui.tex(ctx, "cat_" + icon, x + 7.0F, y + 6.0F, 12.0F, 12.0F, 64, -1);
       Ui.draw(ctx, this.textRenderer, name, x + 24, y + 8, -1, false);
-   }
-
-   private static final String[] COS_TABS = {"Capes", "Hats", "Faces", "Wings"};
-   private static final String[] COS_CAPES = {"None", "Quarry", "Galaxy", "Flame", "Ocean", "Aurora", "Rose"};
-   private static final String[] COS_HATS = {"None", "Crown", "Top Hat", "Halo", "Horns", "Cat Ears", "Bunny Ears"};
-   private static final String[] COS_FACES = {"None", "Visor", "Ninja", "Oni"};
-   private static final String[] COS_WINGS = {"None", "Glow Wings"};
-
-   private void leaveCosmetics() {
-      cosmeticsTab = false;
-      this.dragPreview = false;
-      this.hits.clear();
-   }
-
-   private void centered(DrawContext ctx, String label, int cx, int y, int color) {
-      Ui.draw(ctx, this.textRenderer, label, cx - Ui.w(this.textRenderer, label) / 2, y, color, false);
-   }
-
-   private void cosmeticsPanel(DrawContext ctx, int mx, int my, int acc) {
-      int gap = Math.clamp(Math.min(width, height) / 34, 5, 16);
-      int pad = gap * 2;
-      int top = pad + 26;
-      int h = height - top - pad;
-      int pw = Math.min((width - pad * 2) * 39 / 100, Math.max(96, width - 2 * pad - gap - 174));
-      int rx = pad + pw + gap;
-      int rw = width - pad - rx;
-      int tint = acc & 0xFFFFFF;
-      Ui.gradV(ctx, 0, 0, width, height, 0xFA18192B, 0xFE0B0D18);
-      Ui.tex(ctx, "cosmetic/star", pad, pad + 1, 16, 16, 64, -1);
-      Ui.text(ctx, textRenderer, "Cosmetics", pad + 21, pad + 4, -1, 1.24F, true, false);
-      int closeX = width - pad - 20;
-      boolean overClose = mx >= closeX && mx < closeX + 20 && my >= pad && my < pad + 20;
-      Ui.rrect(ctx, closeX, pad, 20, 20, 7, overClose ? 0xFFB44867 : 0xFF31344A);
-      Ui.tex(ctx, "cosmetic/close", closeX + 4, pad + 4, 12, 12, 64, -1);
-      hits.add(new Hit(closeX, pad, 20, 20, this::leaveCosmetics, null));
-
-      pvX = pad;
-      pvY = top;
-      pvW = pw;
-      pvH = h;
-      Ui.panel(ctx, pad, top, pw, h, 14, 0xFF202238, dragPreview ? acc : 0xFF393B53);
-      int cx = pad + pw / 2;
-      int cy = top + (h - 16) / 2;
-      int diameter = Math.min(pw - 10, h - 26);
-      for (int j = 0; j < 3; j++) {
-         int d = diameter * (10 - j * 2) / 10;
-         Ui.rrectLow(ctx, cx - d / 2, cy - d / 2, d, d, d / 2, 0x16000000 | tint);
-      }
-      Ui.tex(ctx, "cosmetic/star", pad + pw * .13F, top + h * .21F, 10, 10, 64, -1);
-      Ui.tex(ctx, "cosmetic/star", pad + pw * .81F, top + h * .62F, 7, 7, 64, -1);
-      CosmeticsPreview.draw(ctx, pad + 3, top + 3, pad + pw - 3, top + h - 18, cosYaw, cosPitch);
-      centered(ctx, pw > 120 ? "Drag to rotate" : "Rotate", cx, top + h - 15, 0xFFC7C9E1);
-
-      int tabH = Math.clamp(h / 9, 18, 30);
-      int tabW = (rw - 3 * gap) / 4;
-      for (int i = 0; i < 4; i++) {
-         int x = rx + i * (tabW + gap);
-         boolean active = cosCat == i;
-         boolean hover = mx >= x && mx < x + tabW && my >= top && my < top + tabH;
-         Ui.rrect(ctx, x, top, tabW, tabH, tabH / 2,
-            active ? Ui.lerp(0xFF23233D, acc, .56F) : hover ? 0xFF383951 : 0xFF24263B);
-         centered(ctx, COS_TABS[i], x + tabW / 2, top + tabH / 2 - 4, active ? -1 : 0xFFD3D5EA);
-         int idx = i;
-         hits.add(new Hit(x, top, tabW, tabH, () -> {
-            if (cosCat != idx) {
-               cosCat = idx;
-               cosYaw = idx == 0 || idx == 3 ? 160 : 12;
-               cosPitch = 0;
-            }
-         }, null));
-      }
-
-      String[] names = switch (cosCat) {
-         case 0 -> COS_CAPES;
-         case 1 -> COS_HATS;
-         case 2 -> COS_FACES;
-         default -> COS_WINGS;
-      };
-      int cols = rw >= 288 ? 4 : 3;
-      int rows = (7 + cols - 1) / cols;
-      int cw = (rw - (cols - 1) * gap) / cols;
-      int ch = Math.min((h - tabH - rows * gap) / rows, cw * 3 / 2);
-      for (int i = 0; i < names.length; i++) {
-         int x = rx + i % cols * (cw + gap);
-         int y = top + tabH + gap + i / cols * (ch + gap);
-         boolean selected = cosSelected(i);
-         boolean hover = mx >= x && mx < x + cw && my >= y && my < y + ch;
-         int bg = selected ? Ui.lerp(0xFF222438, acc, .23F) : hover ? 0xFF30334C : 0xFF1F2135;
-         Ui.panel(ctx, x, y, cw, ch, 10, bg, selected ? acc : hover ? 0xFF767892 : 0xFF33364D);
-         int size = Math.min(cw - 8, ch - 17);
-         int mid = x + cw / 2;
-         int iy = y + (ch - 13 - size) / 2;
-         if (cosCat == 0 && i > 0) {
-            Identifier id = Cape.TEXS[i - 1];
-            ctx.getMatrices().pushMatrix();
-            ctx.getMatrices().translate(mid - size * 256F / 820, iy);
-            ctx.getMatrices().scale(size / 820F, size / 820F);
-            ctx.drawTexture(RenderPipelines.GUI_TEXTURED, id, 0, 0, 0F, 0F, 512, 820, 512, 820, -1);
-            ctx.getMatrices().popMatrix();
-         } else {
-            String sprite = i == 0 ? "none" : cosCat + "_" + i;
-            Ui.tex(ctx, "cosmetic/" + sprite, mid - size / 2F, iy, size, size, 64, -1);
-         }
-         if (selected) Ui.rrect(ctx, x + cw - 10, y + 5, 5, 5, 2, acc);
-         String label = names[i];
-         float scale = Math.min(1F, (cw - 6F) / Ui.w(textRenderer, label));
-         Ui.text(ctx, textRenderer, label, mid - Math.round(Ui.w(textRenderer, label) * scale / 2),
-            y + ch - 12, -1, scale, false, false);
-         int idx = i;
-         hits.add(new Hit(x, y, cw, ch, () -> cosPick(idx), null));
-      }
-   }
-
-   private boolean cosSelected(int i) {
-      switch (cosCat) {
-         case 0:
-            return i == 0 ? Config.setting("cosmetics", "cape") == 0 : Config.setting("cosmetics", "cape") == 1 && Config.setting("cosmetics", "capestyle") == i - 1;
-         case 1:
-            return Config.setting("cosmetics", "hat") == i;
-         case 2:
-            return Config.setting("cosmetics", "mask") == i;
-         default:
-            return Config.get("wings") == (i == 1);
-      }
-   }
-
-   private void cosPick(int i) {
-      if (cosCat != 3 && !Config.get("cosmetics")) {
-         Config.toggle("cosmetics");
-      }
-
-      switch (cosCat) {
-         case 0:
-            if (i == 0) {
-               Config.setSetting("cosmetics", "cape", 0);
-            } else {
-               Config.setSetting("cosmetics", "cape", 1);
-               Config.setSetting("cosmetics", "capestyle", i - 1);
-            }
-            break;
-         case 1:
-            Config.setSetting("cosmetics", "hat", i);
-            break;
-         case 2:
-            Config.setSetting("cosmetics", "mask", i);
-            break;
-         default:
-            if (Config.get("wings") != (i == 1)) {
-               Config.toggle("wings");
-            }
-      }
    }
 
    private void themeGrid(DrawContext ctx, int x, int y) {
@@ -739,11 +561,6 @@ public class MenuScreen extends Screen {
       double mx = this.localX(mouseX);
       double my = this.localY(mouseY);
       this.searching = false;
-      if (cosmeticsTab && this.query.isEmpty() && button == 0 && mx >= this.pvX && mx < this.pvX + this.pvW && my >= this.pvY && my < this.pvY + this.pvH) {
-         this.dragPreview = true;
-         return true;
-      }
-
       Config.Setting drop = this.dropSetting();
       if (drop != null) {
          int k = (int)Math.floor((my - this.dropY - 4) / DROP_ROW);
@@ -799,11 +616,7 @@ public class MenuScreen extends Screen {
       double mx = click.x();
       double my = click.y();
       int button = click.button();
-      if (this.dragPreview) {
-         cosYaw = (cosYaw + (float)dx * 0.9F) % 360F;
-         cosPitch = Math.clamp(cosPitch - (float)dy * 0.75F, -85F, 85F);
-         return true;
-      } else if (this.dragRow != null) {
+      if (this.dragRow != null) {
          this.setSlider(this.dragRow, this.localX(mx));
          return true;
       } else {
@@ -815,10 +628,7 @@ public class MenuScreen extends Screen {
       double mx = click.x();
       double my = click.y();
       int button = click.button();
-      if (this.dragPreview) {
-         this.dragPreview = false;
-         return true;
-      } else if (this.dragRow != null) {
+      if (this.dragRow != null) {
          this.dragRow = null;
          Config.save();
          return true;
@@ -828,7 +638,6 @@ public class MenuScreen extends Screen {
    }
 
    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
-      if (cosmeticsTab) return true;
       int step = (int)Math.signum(scrollY);
       if (this.dropSetting() != null) {
          this.dropScroll -= step;
@@ -858,9 +667,6 @@ public class MenuScreen extends Screen {
       int scanCode = input.scancode();
       int modifiers = input.modifiers();
       if (this.closing) {
-         return true;
-      } else if (cosmeticsTab && keyCode == 256) {
-         leaveCosmetics();
          return true;
       } else if (!this.searching) {
          if (keyCode == 256 && this.settingsFor != null) {

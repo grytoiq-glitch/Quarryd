@@ -1,15 +1,19 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.14-SNAPSHOT'
+    id 'fabric-loom' version '1.15.5'
+    id 'java'
 }
 
 version = project.mod_version
-group = 'quarry'
+group = project.maven_group
 
 base {
-    archivesName = 'quarry-client'
+    archivesName = project.archives_base_name
 }
 
 repositories {
+    mavenCentral()
+    maven { name = 'Sponge'; url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    maven { name = 'Meteor'; url = 'https://maven.meteordev.org/releases' }
 }
 
 dependencies {
@@ -17,22 +21,41 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    implementation files('libs/kotlin-stdlib-1.9.20.jar')
+    include files('libs/kotlin-stdlib-1.9.20.jar')
+    implementation files('libs/kotlinx-serialization-core-jvm-1.6.3.jar')
+    include files('libs/kotlinx-serialization-core-jvm-1.6.3.jar')
+    implementation files('libs/media-player-info-0.1.0.jar')
+    include files('libs/media-player-info-0.1.0.jar')
+
+    compileOnly 'org.projectlombok:lombok:1.18.36'
+    compileOnly 'net.java.dev.jna:jna:5.14.0'
+    compileOnly 'net.java.dev.jna:jna-platform:5.14.0'
 }
 
 processResources {
-    inputs.property "version", project.version
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     it.options.release = 21
-    it.options.encoding = "UTF-8"
-    it.options.compilerArgs << "-Xmaxerrs" << "2000"
+    it.options.encoding = 'UTF-8'
 }
 
 java {
+    withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from('LICENSE') { rename { "${it}_${project.archives_base_name}" } }
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/client.accesswidener')
 }

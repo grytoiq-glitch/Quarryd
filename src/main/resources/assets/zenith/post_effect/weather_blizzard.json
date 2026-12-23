@@ -1,0 +1,233 @@
+{
+  "targets": {
+    "swap": {"clear_color": 5918291}
+  },
+  "passes": [
+    {
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Depth",
+          "target": "minecraft:main",
+          "use_depth_buffer": true
+        },
+        {
+          "sampler_name": "Cover",
+          "location": "zenith:weather_cover",
+          "width": 1,
+          "height": 1
+        }
+      ],
+      "output": "swap",
+      "vertex_shader": "zenith:post/screenquad_texel",
+      "fragment_shader": "zenith:post/weather_blizzard",
+      "uniforms": {
+        "ZenithPost": [
+          {
+            "name": "NearPlane",
+            "type": "float",
+            "value": 0.05
+          },
+          {
+            "name": "FarPlane",
+            "type": "float",
+            "value": 512.0
+          },
+          {
+            "name": "TanHalfFov",
+            "type": "float",
+            "value": 0.7
+          },
+          {
+            "name": "Aspect",
+            "type": "float",
+            "value": 1.0
+          },
+          {
+            "name": "SkyPitch",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "SkyYaw",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "Amount",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "Time",
+            "type": "float",
+            "value": 0.0
+          },
+          {
+            "name": "CameraPosition",
+            "type": "vec4",
+            "value": [
+              0,
+              64,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "CoverInfo",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "CoverCam",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "FlowAxis",
+            "type": "vec4",
+            "value": [
+              1,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "FlakeOrigin",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "VeilOrigin",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "DriftOrigin",
+            "type": "vec4",
+            "value": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "LightColor",
+            "type": "vec4",
+            "value": [
+              0.7,
+              0.72,
+              0.76,
+              0
+            ]
+          },
+          {
+            "name": "FlakeColor",
+            "type": "vec4",
+            "value": [
+              0.9,
+              0.92,
+              0.95,
+              0
+            ]
+          },
+          {
+            "name": "SunDir",
+            "type": "vec4",
+            "value": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "SunColor",
+            "type": "vec4",
+            "value": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "Visibility",
+            "type": "float",
+            "value": 70.0
+          },
+          {
+            "name": "GroundBase",
+            "type": "float",
+            "value": 64.0
+          },
+          {
+            "name": "FallSpeed",
+            "type": "float",
+            "value": 1.2
+          },
+          {
+            "name": "Shutter",
+            "type": "float",
+            "value": 0.02
+          },
+          {
+            "name": "FlakeDensity",
+            "type": "float",
+            "value": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        }
+      ],
+      "output": "minecraft:main",
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

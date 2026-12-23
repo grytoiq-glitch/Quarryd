@@ -2,16 +2,18 @@
   "schemaVersion": 1,
   "id": "quarry_client",
   "version": "${version}",
-  "name": "Quarry Client",
-  "description": "Quarry client: меню на правый Shift, HUD, NoRender, FullBright, оптимизация и новогодний вайб.",
+  "name": "Quarry + NightShift",
+  "description": "Combined Quarry and NightShift client.",
   "authors": [
-    "Quarry"
+    "Quarry",
+    "NightShift"
   ],
   "license": "All-Rights-Reserved",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "quarry.client.QuarryClient"
+      "quarry.client.QuarryClient",
+      "radatiz.arwik.Client"
     ]
   },
   "depends": {
@@ -28,6 +30,19 @@
     {
       "config": "quarry_client.risky.mixins.json",
       "environment": "client"
+    },
+    "mixin.json"
+  ],
+  "accessWidener": "client.accesswidener",
+  "jars": [
+    {
+      "file": "META-INF/jars/kotlin-stdlib-1.9.20.jar"
+    },
+    {
+      "file": "META-INF/jars/kotlinx-serialization-core-jvm-1.6.3.jar"
+    },
+    {
+      "file": "META-INF/jars/media-player-info-0.1.0.jar"
     }
   ]
 }
