@@ -16,7 +16,8 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class HatLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
-   private static final int RED = 13115947;
+   private static final net.minecraft.util.Identifier WHITE_TEXTURE =
+      net.minecraft.util.Identifier.of("quarry_client", "textures/gui/cosmetic/white.png");
    private static final int WHITE = 16119285;
 
    public HatLayer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> parent) {
@@ -51,12 +52,15 @@ public class HatLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEnt
                   ps.scale(1.14F, 1.14F, 1.14F);
                }
                Matrix4f base = new Matrix4f(ps.peek().getPositionMatrix());
-               ps.translate(0.0F, -0.06875F, 0.0F);
+               // Seat the base just inside the outer skin layer.
+               if (hat == 0) ps.translate(0.0F, -0.06875F, 0.0F);
                Matrix4f m = new Matrix4f(ps.peek().getPositionMatrix());
                final int hatKind = hat;
                final int maskKind = mask;
-               queue.submitCustom(ps, net.minecraft.client.render.RenderLayers.leash(), (entry, vc) -> {
-                  if (santa) {
+               queue.submitCustom(ps, net.minecraft.client.render.RenderLayers.entityCutoutNoCull(WHITE_TEXTURE), (entry, vc) -> {
+                  if (hatKind > 0) {
+                     hat(m, vc, hatKind, light);
+                  } else if (santa) {
                      box(m, vc, -4.7F, -9.3F, -4.7F, 4.7F, -7.9F, 4.7F, 16119285, light);
                      box(m, vc, -3.9F, -12.3F, -3.9F, 3.9F, -9.3F, 3.9F, 13115947, light);
                      box(m, vc, -2.9F, -14.6F, -3.0F, 2.9F, -12.3F, 3.3F, 13115947, light);
@@ -64,8 +68,6 @@ public class HatLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEnt
                      box(m, vc, -1.5F, -16.0F, 4.2F, 1.5F, -13.2F, 7.2F, 16119285, light);
                   } else if (china) {
                      cone(m, vc);
-                  } else if (hatKind > 0) {
-                     hat(m, vc, hatKind, light);
                   }
                   if (maskKind > 0) {
                      mask(base, vc, maskKind, light);
@@ -153,10 +155,18 @@ public class HatLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEnt
             }
             break;
          case 5:
-            for (int s = -1; s <= 1; s += 2) {
-               box(m, vc, (float)s * 2.6F - 1.4F, -10.0F, -1.0F, (float)s * 2.6F + 1.4F, -8.0F, 1.0F, acc, light);
-               box(m, vc, (float)s * 2.6F - 0.7F, -11.4F, -0.6F, (float)s * 2.6F + 0.7F, -10.0F, 0.6F, acc, light);
-               box(m, vc, (float)s * 2.6F - 0.7F, -9.8F, -1.1F, (float)s * 2.6F + 0.7F, -8.4F, -0.9F, pink, light);
+            for (int side : new int[]{-1, 1}) {
+               // Stepped silhouette with a pink inset on the front only.
+               for (int row = 0; row < 5; row++) {
+                  float center = side * (2.55F + row * 0.23F);
+                  float half = 1.65F - row * 0.30F;
+                  float y = -8.1F - row * 0.85F;
+                  box(m, vc, center - half, y - 0.85F, -1.25F, center + half, y, 0.65F, acc, light);
+                  if (row < 3) {
+                     float inner = half - 0.56F;
+                     box(m, vc, center - inner, y - 0.85F, -1.31F, center + inner, y, -1.25F, pink, light);
+                  }
+               }
             }
             break;
          default:
@@ -224,7 +234,8 @@ public class HatLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEnt
    }
 
    private static void vert(Matrix4f m, VertexConsumer vc, float x, float y, float z, int rgb, int light) {
-      vc.vertex(m, x, y, z).color(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, 255).light(light);
+      vc.vertex(m, x, y, z).color(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, 255).texture(0.5F, 0.5F)
+         .overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(light).normal(0.0F, 1.0F, 0.0F);
    }
 
    private static void box(Matrix4f m, VertexConsumer vc, float x0, float y0, float z0, float x1, float y1, float z1, int rgb, int light) {
@@ -264,9 +275,13 @@ public class HatLayer extends FeatureRenderer<PlayerEntityRenderState, PlayerEnt
       int r = (int)((float)(rgb >> 16 & 0xFF) * shade);
       int g = (int)((float)(rgb >> 8 & 0xFF) * shade);
       int b = (int)((float)(rgb & 0xFF) * shade);
-      vc.vertex(m, ax, ay, az).color(r, g, b, 255).light(light);
-      vc.vertex(m, bx, by, bz).color(r, g, b, 255).light(light);
-      vc.vertex(m, cx, cy, cz).color(r, g, b, 255).light(light);
-      vc.vertex(m, dx, dy, dz).color(r, g, b, 255).light(light);
+      vc.vertex(m, ax, ay, az).color(r, g, b, 255).texture(0.5F, 0.5F)
+         .overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(light).normal(0.0F, 1.0F, 0.0F);
+      vc.vertex(m, bx, by, bz).color(r, g, b, 255).texture(0.5F, 0.5F)
+         .overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(light).normal(0.0F, 1.0F, 0.0F);
+      vc.vertex(m, cx, cy, cz).color(r, g, b, 255).texture(0.5F, 0.5F)
+         .overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(light).normal(0.0F, 1.0F, 0.0F);
+      vc.vertex(m, dx, dy, dz).color(r, g, b, 255).texture(0.5F, 0.5F)
+         .overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV).light(light).normal(0.0F, 1.0F, 0.0F);
    }
 }
