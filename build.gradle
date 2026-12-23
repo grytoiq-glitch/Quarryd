@@ -16,6 +16,10 @@ repositories {
     maven { name = 'Meteor'; url = 'https://maven.meteordev.org/releases' }
 }
 
+configurations {
+    embedded
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
@@ -23,11 +27,12 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
     implementation files('libs/kotlin-stdlib-1.9.20.jar')
-    include files('libs/kotlin-stdlib-1.9.20.jar')
     implementation files('libs/kotlinx-serialization-core-jvm-1.6.3.jar')
-    include files('libs/kotlinx-serialization-core-jvm-1.6.3.jar')
     implementation files('libs/media-player-info-0.1.0.jar')
-    include files('libs/media-player-info-0.1.0.jar')
+
+    embedded files('libs/kotlin-stdlib-1.9.20.jar')
+    embedded files('libs/kotlinx-serialization-core-jvm-1.6.3.jar')
+    embedded files('libs/media-player-info-0.1.0.jar')
 
     compileOnly 'org.projectlombok:lombok:1.18.36'
     compileOnly 'net.java.dev.jna:jna:5.14.0'
@@ -53,6 +58,11 @@ java {
 }
 
 jar {
+    from {
+        configurations.embedded.collect { zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/MANIFEST.MF'
     from('LICENSE') { rename { "${it}_${project.archives_base_name}" } }
 }
 
