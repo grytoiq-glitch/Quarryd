@@ -19,4 +19,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: quarry-client
-          path: build/libs/quarry-client-*[0-9].jar
+          path: build/libs/nightshift-1.0.0.jar
