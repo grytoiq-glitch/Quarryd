@@ -48,7 +48,9 @@ public class ClickGui extends Module {
 
    @EventHandler
    public void onKey(EventKey event) {
-      if (event.getKey() == GLFW.GLFW_KEY_K\n         && GLFW.glfwGetKey(mc.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS\n         && mc.currentScreen == null) {
+      if (event.getKey() == GLFW.GLFW_KEY_K
+         && GLFW.glfwGetKey(mc.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS
+         && mc.currentScreen == null) {
          mc.setScreen(Client.get.clickGuiScreen());
       }
    }
